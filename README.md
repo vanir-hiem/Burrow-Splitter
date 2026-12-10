@@ -13,7 +13,7 @@ Guitar and piano are the hardest stems for any splitter, so expect some bleed be
 
 ## Setup (once per computer)
 
-1. Download this repo (green **Code** button > **Download ZIP**, then unzip) or `git clone` it.
+1. Download the latest release ([Releases](https://github.com/vanir-hiem/Burrow-Splitter/releases/latest) > **Source code (zip)**), unzip it, or `git clone` this repo.
 2. Run the setup script:
    - **Mac:** double-click `setup_mac.command`. If macOS blocks it, right-click > **Open** > **Open**.
    - **Windows:** double-click `setup_windows.bat`.
@@ -46,3 +46,7 @@ Command line, if you prefer: `python burrow_splitter.py <input folder> -o <outpu
 | NVIDIA GPU | under a minute |
 | Apple Silicon Mac | 1 to 3 minutes |
 | CPU only | 10+ minutes |
+
+## License
+
+MIT for this code. The models are downloaded on first run and keep their own licenses: [Demucs](https://github.com/facebookresearch/demucs) (MIT) and the BS-RoFormer vocal model via [python-audio-separator](https://github.com/nomadkaraoke/python-audio-separator).

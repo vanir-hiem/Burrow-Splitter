@@ -1,0 +1,7 @@
+.venv/
+models/
+input/*
+!input/.gitkeep
+stems/
+__pycache__/
+.DS_Store

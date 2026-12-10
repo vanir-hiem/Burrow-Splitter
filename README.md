@@ -1,0 +1,45 @@
+# Burrow Splitter
+
+Batch-split your tracks into DJ stems: **Vocals, Drums, Bass, Guitar, Piano, Other**, as separate WAV files.
+Works on Mac (Apple Silicon) and Windows. Free, runs locally, no uploads.
+
+## How it works
+
+1. **BS-RoFormer** pulls the vocals out (one of the cleanest vocal models available).
+2. **Demucs 6-stem** splits what's left into drums, bass, guitar, piano and other.
+
+The six stems add back up to the original track, so nothing gets lost.
+Guitar and piano are the hardest stems for any splitter, so expect some bleed between those two and Other.
+
+## Setup (once per computer)
+
+1. Download this repo (green **Code** button > **Download ZIP**, then unzip) or `git clone` it.
+2. Run the setup script:
+   - **Mac:** double-click `setup_mac.command`. If macOS blocks it, right-click > **Open** > **Open**.
+   - **Windows:** double-click `setup_windows.bat`.
+
+Setup installs everything it needs (Python included) into the folder. It uses your NVIDIA card on Windows if you have one, and the Apple Silicon GPU on Mac.
+
+## Splitting tracks
+
+1. Drop tracks (MP3, WAV, FLAC, AIFF, M4A...) into the `input` folder. Subfolders are fine.
+2. Double-click `run_mac.command` or `run_windows.bat`.
+3. Stems land in `stems/<Track name>/<Track name> - Vocals.wav` and so on. The folder opens when it's done.
+
+Tracks that already have stems are skipped, so you can keep adding to `input` and rerun.
+The first run downloads the models (about 700 MB) into `models`.
+
+Advanced: `python burrow_splitter.py <input folder> -o <output folder> [--redo]`
+
+## Using the stems
+
+- **Ableton:** drag the six WAVs from a track folder into the arrangement at the same start point. They line up sample-for-sample. Turn warping off, or warp them all together.
+- **Rekordbox:** import the stems folder like any other music, then play stems from the same track on different decks, or load them into the Sampler. Rekordbox's own track-stem feature (vocal / inst / drums) works on the original track and is separate from these files.
+
+## Speed (rough guide)
+
+| Machine | Per 4-minute track |
+| --- | --- |
+| NVIDIA GPU | under a minute |
+| Apple Silicon Mac | 1 to 3 minutes |
+| CPU only | 10+ minutes |

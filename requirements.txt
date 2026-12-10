@@ -1,0 +1,5 @@
+audio-separator[cpu]>=0.49
+audioread
+soundfile
+numpy
+static-ffmpeg

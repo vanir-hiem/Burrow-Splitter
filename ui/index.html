@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Burrow Splitter</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <svg class="hi" viewBox="0 0 24 24" fill="none" stroke="#ffe066" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    <div>
+      <div class="osrs y big">Burrow Splitter</div>
+      <small class="muted">Stems for your sets. Runs on this computer, nothing is uploaded.</small>
+    </div>
+    <span class="chip" id="device"><i class="idle"></i><span>Checking...</span></span>
+  </header>
+
+  <section class="card drop" id="drop">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#e0a35a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    <div class="osrs o dh">Drop tracks or a folder here</div>
+    <small class="muted">MP3, WAV, FLAC, AIFF, M4A. Folders are searched for audio.</small>
+    <div class="row">
+      <button class="ghost" onclick="pywebview.api.pick_files()">Add tracks</button>
+      <button class="ghost" onclick="pywebview.api.pick_folder()">Add a folder</button>
+    </div>
+  </section>
+
+  <section class="card opts">
+    <div class="ph"><span class="osrs o">Stems</span><small>pick what to save</small></div>
+    <div class="pills" id="stems"></div>
+    <div class="out">
+      <div class="outl"><small class="muted">Stems go to</small><b id="outpath">...</b></div>
+      <button class="ghost s" onclick="pywebview.api.pick_output()">Change</button>
+      <button class="ghost s" onclick="pywebview.api.open_output()">Open</button>
+    </div>
+  </section>
+
+  <section class="card queue">
+    <div class="ph"><span class="osrs o">Queue</span><small id="qsum">Nothing yet</small>
+      <button class="ghost s" id="clear" onclick="pywebview.api.clear_done()">Clear finished</button></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <footer class="bar">
+    <span class="muted" id="hint">First split downloads the models (about 700 MB).</span>
+    <button class="go" id="go">Split</button>
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

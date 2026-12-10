@@ -22,14 +22,17 @@ Setup installs everything it needs (Python included) into the folder. It uses yo
 
 ## Splitting tracks
 
-1. Drop tracks (MP3, WAV, FLAC, AIFF, M4A...) into the `input` folder. Subfolders are fine.
-2. Double-click `run_mac.command` or `run_windows.bat`.
-3. Stems land in `stems/<Track name>/<Track name> - Vocals.wav` and so on. The folder opens when it's done.
+![Burrow Splitter window](docs/screenshots/window.png)
 
-Tracks that already have stems are skipped, so you can keep adding to `input` and rerun.
-The first run downloads the models (about 700 MB) into `models`.
+1. Double-click `run_mac.command` or `run_windows.bat` to open the window.
+2. Drag tracks or whole folders onto it (or use **Add tracks** / **Add a folder**).
+3. Pick which stems you want, and where they go (default: `Music/Burrow Splitter`).
+4. Press **Split**. Each track gets its own folder: `<Track name>/<Track name> - Vocals.wav` and so on.
 
-Advanced: `python burrow_splitter.py <input folder> -o <output folder> [--redo]`
+Tracks that already have stems show as "Already split" and are skipped. Use **Redo** to split one again.
+The first split downloads the models (about 700 MB) into `models`.
+
+Command line, if you prefer: `python burrow_splitter.py <input folder> -o <output folder> [--stems Vocals,Drums] [--redo]`
 
 ## Using the stems
 

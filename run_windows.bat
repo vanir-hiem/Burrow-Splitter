@@ -1,6 +1,4 @@
 @echo off
-REM Splits everything in "input" into stems in "stems". Double-click to run.
+REM Opens the Burrow Splitter window. Double-click to run.
 cd /d "%~dp0"
-.venv\Scripts\python.exe burrow_splitter.py %*
-start "" stems
-pause
+start "" .venv\Scripts\pythonw.exe burrow_splitter_gui.py

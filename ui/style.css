@@ -1,0 +1,41 @@
+/* Burrow Splitter. Same palette and type as Burrow Hub and Burrow Buddy. */
+@font-face{font-family:RS;src:local("Consolas"),local("Menlo"),local("DejaVu Sans Mono"),local("Courier New")}
+:root{--bg:#1c1512;--card:#2c221d;--line:#3d3029;--ink:#f6ead8;--muted:#bfae98;--accent:#e0a35a;--ok:#6fcf6f;--warn:#ffd34d;--bad:#ff6b6b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#14100d;color:var(--ink);font:14px/1.5 "Segoe UI",-apple-system,system-ui,sans-serif;user-select:none;cursor:default}
+.app{height:100%;display:flex;flex-direction:column;gap:14px;padding:20px 22px;background:radial-gradient(ellipse at 70% 0%,#2a2230,#1c1512 60%)}
+.osrs{font-family:RS;font-weight:400;text-shadow:1px 1px #000}.y{color:#ff0}.o{color:#ff981f}
+.muted{color:var(--muted)}
+button{font:600 13px "Segoe UI",-apple-system,system-ui,sans-serif;background:var(--accent);color:#2a1a0e;border:0;border-radius:8px;padding:7px 12px;cursor:pointer}
+button:active{transform:translateY(1px)}button[disabled]{opacity:.5;cursor:default}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button.ghost:hover{background:#3a2c24}
+button.s{padding:4px 10px;font-size:12px}
+.top{display:flex;align-items:center;gap:12px}.hi{width:30px;height:30px}.big{font-size:28px;line-height:1.1}
+.chip{margin-left:auto;display:flex;gap:8px;align-items:center;background:#2c221dcc;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:600}
+i.ok,i.idle,i.warn{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--ok)}i.idle{background:#8a7d70}i.warn{background:var(--warn)}
+.card{background:#2c221dcc;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.ph{display:flex;align-items:center;gap:10px}.ph .osrs{font-size:20px}.ph small{color:var(--muted);font-size:12px}.ph button{margin-left:auto}
+.drop{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px;flex:none;border:2px dashed #5a463a;transition:background .15s,border-color .15s}
+.drop svg{width:28px;height:28px}.drop .dh{font-size:20px}.drop .row{display:flex;gap:8px;margin-top:8px}
+.drop.over{border-color:var(--accent);background:#3a2c24cc}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.pill{display:flex;gap:7px;align-items:center;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--c)}.pill.on{background:var(--accent);color:#2a1a0e;border-color:var(--accent)}.pill.on i{box-shadow:0 0 0 1px #2a1a0e55}
+.out{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.outl{flex:1;min-width:0;display:flex;flex-direction:column}.outl b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.queue{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+.list::-webkit-scrollbar{width:8px}.list::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.empty{color:var(--muted);font-size:13px;padding:10px 4px}
+.item{flex:none;background:#241b17;border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.item .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.item .st{grid-column:1;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.item .acts{grid-row:1/3;grid-column:2;display:flex;gap:6px}
+.item.working{border-color:#8a6420;background:#2e2216}.item.done .st{color:var(--ok)}.item.failed{border-color:#8a2b2b}.item.failed .st{color:#ffc9c9}
+.lb{height:7px;background:#1e1714;border-radius:4px;overflow:hidden;flex:1;max-width:340px}.lb i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.pct{font-family:RS;color:#ff0;text-shadow:1px 1px #000;width:38px;text-align:right}
+.bar{display:flex;align-items:center;gap:12px}.bar .muted{font-size:12px}
+.go{margin-left:auto;font-size:16px;padding:10px 30px;border-radius:10px}.go.stop{background:transparent;color:var(--ink);border:1px solid var(--line)}
+/* stem colours */
+.p-Vocals{--c:#ff6b9d}.p-Drums{--c:#ffd34d}.p-Bass{--c:#6fa8dc}.p-Guitar{--c:#ff981f}.p-Piano{--c:#b38cff}.p-Other{--c:#6fcf6f}
+.opts{flex:none}

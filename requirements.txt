@@ -3,3 +3,4 @@ audioread
 soundfile
 numpy
 static-ffmpeg
+pywebview>=5.3

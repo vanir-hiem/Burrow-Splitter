@@ -1,0 +1,219 @@
+"""Burrow Splitter window. Drag tracks in, pick stems, press Split."""
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+import traceback
+from pathlib import Path
+
+import webview
+from webview.dom import DOMEventHandler
+
+import burrow_splitter as core
+
+HERE = Path(__file__).resolve().parent
+SETTINGS = HERE / "settings.json"
+DEFAULTS = {"output": str(Path.home() / "Music" / "Burrow Splitter"), "stems": core.STEMS}
+
+
+def load_settings():
+    try:
+        return {**DEFAULTS, **json.loads(SETTINGS.read_text())}
+    except Exception:
+        return dict(DEFAULTS)
+
+
+def open_path(p):
+    p = str(p)
+    if sys.platform == "win32":
+        os.startfile(p)
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", p])
+    else:
+        subprocess.Popen(["xdg-open", p])
+
+
+class Api:
+    def __init__(self):
+        self.window = None
+        self.settings = load_settings()
+        self.queue = []  # dicts: id, path, name, status, pct, label, out
+        self.running = False
+        self.stop_flag = False
+        self.splitter = None
+        self.device = "..."
+        self._next = 1
+        self._lock = threading.Lock()
+        threading.Thread(target=self._detect_device, daemon=True).start()
+
+    # ---- helpers -------------------------------------------------------
+    def _detect_device(self):
+        self.device = core.device_name()
+        self._push()
+
+    def _save(self):
+        SETTINGS.write_text(json.dumps(self.settings, indent=2))
+
+    def _state(self):
+        return {
+            "queue": self.queue,
+            "running": self.running,
+            "settings": self.settings,
+            "device": self.device,
+            "stemNames": core.STEMS,
+        }
+
+    def _push(self):
+        if self.window:
+            try:
+                self.window.evaluate_js(f"window.ui && ui.render({json.dumps(self._state())})")
+            except Exception:
+                pass
+
+    def add_paths(self, paths):
+        with self._lock:
+            known = {q["path"] for q in self.queue}
+            for f in core.find_tracks(paths):
+                if str(f) in known:
+                    continue
+                done = core.is_done(self.settings["output"], f.stem, self.settings["stems"])
+                self.queue.append({
+                    "id": self._next, "path": str(f), "name": f.name,
+                    "status": "done" if done else "waiting", "pct": 100 if done else 0,
+                    "label": "Already split" if done else "Waiting",
+                    "out": str(Path(self.settings["output"]) / f.stem),
+                })
+                self._next += 1
+        self._push()
+
+    # ---- called from the page -----------------------------------------
+    def state(self):
+        return self._state()
+
+    def pick_files(self):
+        exts = ";".join(f"*{e}" for e in sorted(core.AUDIO_EXTS))
+        res = self.window.create_file_dialog(webview.OPEN_DIALOG, allow_multiple=True,
+                                             file_types=(f"Audio ({exts})", "All files (*.*)"))
+        if res:
+            self.add_paths(res)
+
+    def pick_folder(self):
+        res = self.window.create_file_dialog(webview.FOLDER_DIALOG)
+        if res:
+            self.add_paths(res)
+
+    def pick_output(self):
+        res = self.window.create_file_dialog(webview.FOLDER_DIALOG, directory=self.settings["output"])
+        if res:
+            self.settings["output"] = res[0]
+            self._save()
+            for q in self.queue:
+                if q["status"] != "working":
+                    done = core.is_done(res[0], Path(q["path"]).stem, self.settings["stems"])
+                    q.update(status="done" if done else "waiting", pct=100 if done else 0,
+                             label="Already split" if done else "Waiting",
+                             out=str(Path(res[0]) / Path(q["path"]).stem))
+            self._push()
+
+    def set_stems(self, stems):
+        stems = [s for s in core.STEMS if s in stems]
+        if stems:
+            self.settings["stems"] = stems
+            self._save()
+        self._push()
+
+    def remove(self, item_id):
+        self.queue = [q for q in self.queue if q["id"] != item_id or q["status"] == "working"]
+        self._push()
+
+    def clear_done(self):
+        self.queue = [q for q in self.queue if q["status"] not in ("done", "failed")]
+        self._push()
+
+    def redo(self, item_id):
+        for q in self.queue:
+            if q["id"] == item_id and q["status"] in ("done", "failed"):
+                q.update(status="waiting", pct=0, label="Waiting")
+        self._push()
+
+    def open_output(self):
+        Path(self.settings["output"]).mkdir(parents=True, exist_ok=True)
+        open_path(self.settings["output"])
+
+    def open_item(self, item_id):
+        for q in self.queue:
+            if q["id"] == item_id and Path(q["out"]).exists():
+                open_path(q["out"])
+
+    def start(self):
+        if self.running:
+            return
+        self.running, self.stop_flag = True, False
+        self._push()
+        threading.Thread(target=self._run, daemon=True).start()
+
+    def stop(self):
+        self.stop_flag = True
+        self._push()
+
+    # ---- worker --------------------------------------------------------
+    def _run(self):
+        try:
+            if not self.splitter:
+                self.splitter = core.Splitter(log=lambda m: None)
+            while not self.stop_flag:
+                item = next((q for q in self.queue if q["status"] == "waiting"), None)
+                if not item:
+                    break
+                stems, out = list(self.settings["stems"]), self.settings["output"]
+                item.update(status="working", pct=0, label="Loading models", out=str(Path(out) / Path(item["path"]).stem))
+                self._push()
+                t0, last = time.time(), [0.0]
+
+                def progress(frac, label, item=item):
+                    item["pct"], item["label"] = round(frac * 100), label
+                    if time.time() - last[0] > 0.3 or frac >= 1:
+                        last[0] = time.time()
+                        self._push()
+
+                try:
+                    self.splitter.split(item["path"], out, stems, progress)
+                    item.update(status="done", pct=100, label=f"Done in {time.time() - t0:.0f}s")
+                except Exception as e:
+                    traceback.print_exc()
+                    item.update(status="failed", label=f"Failed: {e}"[:160])
+                self._push()
+        finally:
+            self.running = False
+            self._push()
+
+
+def on_drop(api, e):
+    files = e.get("dataTransfer", {}).get("files", [])
+    paths = [f.get("pywebviewFullPath") for f in files if f.get("pywebviewFullPath")]
+    if paths:
+        threading.Thread(target=api.add_paths, args=(paths,), daemon=True).start()
+
+
+def bind(window, api):
+    window.dom.document.events.dragover += DOMEventHandler(lambda e: None, True, True)
+    window.dom.document.events.drop += DOMEventHandler(lambda e: on_drop(api, e), True, True)
+    api._push()
+
+
+def main():
+    api = Api()
+    window = webview.create_window(
+        "Burrow Splitter", str(HERE / "ui" / "index.html"), js_api=api,
+        width=980, height=820, min_size=(760, 560), background_color="#1c1512",
+    )
+    api.window = window
+    webview.start(bind, (window, api))
+    if api.splitter:
+        api.splitter.close()
+
+
+if __name__ == "__main__":
+    main()

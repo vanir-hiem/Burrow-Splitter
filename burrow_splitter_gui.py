@@ -15,7 +15,8 @@ import burrow_splitter as core
 
 HERE = Path(__file__).resolve().parent
 SETTINGS = HERE / "settings.json"
-DEFAULTS = {"output": str(Path.home() / "Music" / "Burrow Splitter"), "stems": core.STEMS}
+DEFAULTS = {"output": str(Path.home() / "Music" / "Burrow Splitter"), "stems": core.STEMS, "look": "classic"}
+LOOKS = ("classic", "glass", "clear")  # the window's look: Classic, Glass (tinted) or Glass, clear
 
 
 def load_settings():
@@ -121,6 +122,12 @@ class Api:
         stems = [s for s in core.STEMS if s in stems]
         if stems:
             self.settings["stems"] = stems
+            self._save()
+        self._push()
+
+    def set_look(self, look):
+        if look in LOOKS:
+            self.settings["look"] = look
             self._save()
         self._push()
 

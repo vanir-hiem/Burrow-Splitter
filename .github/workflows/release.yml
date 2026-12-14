@@ -1,0 +1,80 @@
+# Run it from GitHub: Actions → Release → Run workflow (leave the box empty for the version in the VERSION file). A pushed v* tag also works.
+# Builds the Windows installer and the Mac app (Apple Silicon) and publishes them with SHA-256 checksums and the notes from CHANGELOG.md.
+# Both are small launchers: the splitting engine (about 3 GB) is installed on first run (launcher/bootstrap.py). Neither is code-signed.
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release. Leave empty for the version in the VERSION file'
+        required: false
+        default: ''
+permissions:
+  contents: write
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      v: ${{ steps.v.outputs.v }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          V="${{ inputs.version }}"; V="${V#v}"
+          if [ -z "$V" ]; then case "$GITHUB_REF_NAME" in v*) V="${GITHUB_REF_NAME#v}";; *) V=$(tr -d ' \r\n' < VERSION);; esac; fi
+          test "$(tr -d ' \r\n' < VERSION)" = "$V" || { echo "::error::VERSION is $(cat VERSION), not $V. Run this from the commit that has version $V."; exit 1; }
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+  windows:
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pyinstaller pillow
+      - run: python tools/make_icon.py
+      - run: pyinstaller --noconfirm launcher/burrow_splitter.spec
+      - name: Installer
+        shell: bash
+        run: |
+          choco install nsis -y --no-progress
+          "/c/Program Files (x86)/NSIS/makensis.exe" -V2 "-DVERSION=${{ needs.version.outputs.v }}" installer/installer.nsi
+          ls -la dist/*.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: 'dist/Burrow-Splitter-Setup-*.exe' }
+  mac:
+    needs: version
+    runs-on: macos-14   # Apple Silicon
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pyinstaller pillow
+      - run: python tools/make_icon.py
+      - run: pyinstaller --noconfirm launcher/burrow_splitter.spec
+      - name: Disk image
+        run: |
+          mkdir -p stage && cp -R "dist/Burrow Splitter.app" stage/ && ln -s /Applications stage/Applications
+          cp installer/mac-readme.txt "stage/READ ME FIRST.txt"
+          hdiutil create -volname "Burrow Splitter" -srcfolder stage -ov -format UDZO "Burrow-Splitter-${{ needs.version.outputs.v }}-mac.dmg"
+      - uses: actions/upload-artifact@v4
+        with: { name: mac, path: '*.dmg' }
+  publish:
+    needs: [version, windows, mac]
+    runs-on: ubuntu-latest
+    env:
+      V: ${{ needs.version.outputs.v }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - name: Checksums and release
+        run: |
+          cd out && sha256sum * > "../SHA256SUMS-$V.txt" && cd ..
+          NOTES=$(awk -v v="$V" '$0 ~ "^## New in "v":" {f=1; next} /^## / {f=0} f' CHANGELOG.md)
+          [ -n "$NOTES" ] || echo "::warning::CHANGELOG.md has no '## New in $V:' section, so the release notes are empty."
+          printf '%s\n\nSHA-256:\n```\n%s\n```\n' "$NOTES" "$(cat SHA256SUMS-$V.txt)" > notes.md
+          gh release create "v$V" --target "$GITHUB_SHA" out/* "SHA256SUMS-$V.txt" --title "$V" --notes-file notes.md

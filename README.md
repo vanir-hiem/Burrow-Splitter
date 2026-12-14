@@ -11,20 +11,27 @@ Works on Mac (Apple Silicon) and Windows. Free, runs locally, no uploads.
 The six stems add back up to the original track, so nothing gets lost.
 Guitar and piano are the hardest stems for any splitter, so expect some bleed between those two and Other.
 
-## Setup (once per computer)
+## Install (no terminal needed)
 
-1. Download the latest release ([Releases](https://github.com/vanir-hiem/Burrow-Splitter/releases/latest) > **Source code (zip)**), unzip it, or `git clone` this repo.
-2. Run the setup script:
-   - **Mac:** double-click `setup_mac.command`. If macOS blocks it, right-click > **Open** > **Open**.
-   - **Windows:** double-click `setup_windows.bat`.
+Download the installer from the [latest release](https://github.com/vanir-hiem/Burrow-Splitter/releases/latest):
 
-Setup installs everything it needs (Python included) into the folder. It uses your NVIDIA card on Windows if you have one, and the Apple Silicon GPU on Mac.
+- **Windows:** `Burrow-Splitter-Setup-<version>.exe`. Run it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway** (the installer isn't code-signed).
+- **Mac (Apple Silicon):** `Burrow-Splitter-<version>-mac.dmg`. Drag the app to Applications, then right-click it and choose **Open** the first time.
+
+The first time you open it, it downloads what it needs (about 3 GB, 5 to 15 minutes) and shows its progress; after that it opens straight away.
+It uses your NVIDIA card on Windows if you have one, and the Apple Silicon GPU on Mac.
+
+## Run from the folder (for tinkerers)
+
+1. Download the source (`git clone`, or **Source code (zip)** on the release page).
+2. Run the setup script once: **Mac:** `setup_mac.command` (right-click > **Open** the first time). **Windows:** `setup_windows.bat`.
+3. Open the window with `run_mac.command` or `run_windows.bat`.
 
 ## Splitting tracks
 
 ![Burrow Splitter window](docs/screenshots/window.png)
 
-1. Double-click `run_mac.command` or `run_windows.bat` to open the window.
+1. Open Burrow Splitter (from the installer, or `run_mac.command` / `run_windows.bat`).
 2. Drag tracks or whole folders onto it (or use **Add tracks** / **Add a folder**).
 3. Pick which stems you want, and where they go (default: `Music/Burrow Splitter`).
 4. Press **Split**. Each track gets its own folder: `<Track name>/<Track name> - Vocals.wav` and so on.

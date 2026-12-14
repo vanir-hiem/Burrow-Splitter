@@ -14,7 +14,7 @@ from webview.dom import DOMEventHandler
 import burrow_splitter as core
 
 HERE = Path(__file__).resolve().parent
-SETTINGS = HERE / "settings.json"
+SETTINGS = Path(os.environ.get("BURROW_SPLITTER_HOME") or HERE) / "settings.json"  # see BURROW_SPLITTER_HOME in burrow_splitter.py
 DEFAULTS = {"output": str(Path.home() / "Music" / "Burrow Splitter"), "stems": core.STEMS, "look": "classic"}
 LOOKS = ("classic", "glass", "clear")  # the window's look: Classic, Glass (tinted) or Glass, clear
 

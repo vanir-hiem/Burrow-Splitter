@@ -28,3 +28,9 @@ details (names, paths with real usernames, hostnames, track libraries).
 - Stems keep the original level (`normalization_threshold=1.0`). Don't normalize per stem.
 - Model weights download to `models/` at first run and are never committed.
 - A release adds a `## New in <x.y.z>: <title>` section to CHANGELOG.md.
+
+## Installers (launcher/, installer/, tools/make_icon.py, .github/workflows/release.yml)
+- The packaged app is a small PyInstaller launcher (`launcher/burrow_launcher.py`, `bootstrap.py`, standard library only). First run installs Python 3.12 and `requirements.txt` into the user's data folder with uv, then starts `burrow_splitter_gui.py`. `BURROW_SPLITTER_HOME` points settings.json and models/ there; unset means next to the code, as for the scripts.
+- A change to `requirements.txt` re-installs the engine on the next launch (the stamp is its hash). Bump `VERSION` and add a `## New in <x.y.z>:` section to CHANGELOG.md for a release; Actions > Release builds Windows (NSIS) and Mac (dmg), unsigned.
+- Check a change to the launcher headless: `BURROW_SPLITTER_HOME=<tmp> BURROW_SPLITTER_APP=<folder with a tiny requirements.txt and a stub burrow_splitter_gui.py> python launcher/burrow_launcher.py --no-gui`.
+

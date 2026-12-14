@@ -6,3 +6,7 @@ stems/
 __pycache__/
 .DS_Store
 settings.json
+dist/
+build/
+*.spec.bak
+launcher/icon.*

@@ -8,6 +8,7 @@ Use the window (burrow_splitter_gui.py, started by the run_ scripts) or the comm
 """
 import argparse
 import logging
+import os
 import shutil
 import sys
 import tempfile
@@ -20,7 +21,8 @@ VOCAL_MODEL = "model_bs_roformer_ep_317_sdr_12.9755.ckpt"
 SPLIT_MODEL = "htdemucs_6s.yaml"
 
 HERE = Path(__file__).resolve().parent
-MODEL_DIR = HERE / "models"
+DATA = Path(os.environ.get("BURROW_SPLITTER_HOME") or HERE)  # packaged installs keep models and settings in the user folder
+MODEL_DIR = DATA / "models"
 
 
 def stem_path(out_dir: Path, track: str, stem: str) -> Path:

@@ -11,7 +11,8 @@ button:active{transform:translateY(1px)}button[disabled]{opacity:.5;cursor:defau
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button.ghost:hover{background:#3a2c24}
 button.s{padding:4px 10px;font-size:12px}
 .top{display:flex;align-items:center;gap:12px}.hi{width:30px;height:30px}.big{font-size:28px;line-height:1.1}
-.chip{margin-left:auto;display:flex;gap:8px;align-items:center;background:#2c221dcc;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:600}
+.looks{margin-left:auto;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px}.looks button{border:0;border-radius:999px;color:var(--muted)}.looks button[aria-pressed="true"]{background:#3a2c24;color:var(--ink)}
+.chip{display:flex;gap:8px;align-items:center;background:#2c221dcc;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:600}
 i.ok,i.idle,i.warn{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--ok)}i.idle{background:#8a7d70}i.warn{background:var(--warn)}
 .card{background:#2c221dcc;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .ph{display:flex;align-items:center;gap:10px}.ph .osrs{font-size:20px}.ph small{color:var(--muted);font-size:12px}.ph button{margin-left:auto}

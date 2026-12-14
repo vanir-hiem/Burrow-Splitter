@@ -6,6 +6,9 @@ let S = null;
 window.ui = {
   render(state) {
     S = state;
+    const look = ["glass", "clear"].includes(state.settings.look) ? state.settings.look : "classic";
+    if (look === "classic") delete document.body.dataset.look; else document.body.dataset.look = look;
+    for (const b of document.querySelectorAll("[data-look]")) b.setAttribute("aria-pressed", String(b.dataset.look === look));
     const dev = $("device");
     const gpu = state.device.includes("GPU");
     dev.innerHTML = `<i class="${state.device === "..." ? "idle" : gpu ? "ok" : "warn"}"></i><span>${state.device === "..." ? "Checking..." : esc(state.device)}</span>`;
@@ -42,7 +45,9 @@ function row(x) {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b || b.disabled || !window.pywebview) return;
-  if (b.dataset.s) {
+  if (b.dataset.look) {
+    pywebview.api.set_look(b.dataset.look);
+  } else if (b.dataset.s) {
     const on = new Set(S.settings.stems);
     on.has(b.dataset.s) ? on.delete(b.dataset.s) : on.add(b.dataset.s);
     if (on.size) pywebview.api.set_stems([...on]);

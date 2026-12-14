@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased: Glass look
+- **Classic / Glass / Clear** at the top of the window. Glass is a Liquid Glass look: frosted cards over a soft light of the Burrow and stem colours, pill buttons, and chosen stems that glow in their own colour. Clear is the more see-through version. Saved in settings.json as `look`; Classic stays the default.
+
 ## New in 0.1.0: First release
 
 - Splits tracks into six WAV stems: Vocals, Drums, Bass, Guitar, Piano, Other.

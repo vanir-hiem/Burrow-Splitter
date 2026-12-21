@@ -46,7 +46,7 @@ jobs:
         with: { name: windows, path: 'dist/Burrow-Splitter-Setup-*.exe' }
   mac:
     needs: version
-    runs-on: macos-14   # Apple Silicon
+    runs-on: macos-15   # Apple Silicon
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

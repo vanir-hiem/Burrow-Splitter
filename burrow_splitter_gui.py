@@ -15,13 +15,18 @@ import burrow_splitter as core
 
 HERE = Path(__file__).resolve().parent
 SETTINGS = Path(os.environ.get("BURROW_SPLITTER_HOME") or HERE) / "settings.json"  # see BURROW_SPLITTER_HOME in burrow_splitter.py
-DEFAULTS = {"output": str(Path.home() / "Music" / "Burrow Splitter"), "stems": core.STEMS, "look": "classic"}
-LOOKS = ("classic", "glass", "clear")  # the window's look: Classic, Glass (tinted) or Glass, clear
+SKINS = ("classic", "dark", "sunrise", "lilac", "dusk", "midnight", "glass", "paper", "notebook")  # the names in ui/burrow-ui/burrow-ui.js
+WAVE_COLORS = ("#3ef0ff", "#ff4fd8", "#ffb347", "#7dff6a", "#000000")  # the names are in ui/app.js
+LOOK = {"look": SKINS, "wave": (True, False), "magnetic": (True, False), "waveColor": WAVE_COLORS}  # each look setting and what it may be
+DEFAULTS = {"output": str(Path.home() / "Music" / "Burrow Splitter"), "stems": core.STEMS, **{k: allowed[0] for k, allowed in LOOK.items()}}
 
 
 def load_settings():
     try:
-        return {**DEFAULTS, **json.loads(SETTINGS.read_text())}
+        saved = json.loads(SETTINGS.read_text())
+        if saved.get("look") == "clear":  # 0.2.0 had two kinds of glass
+            saved["look"] = "glass"
+        return {**DEFAULTS, **saved}
     except Exception:
         return dict(DEFAULTS)
 
@@ -38,7 +43,7 @@ def open_path(p):
 
 class Api:
     def __init__(self):
-        self.window = None
+        self._window = None  # private: pywebview walks every public attribute, and walking the window can hang the start
         self.settings = load_settings()
         self.queue = []  # dicts: id, path, name, status, pct, label, out
         self.running = False
@@ -67,9 +72,9 @@ class Api:
         }
 
     def _push(self):
-        if self.window:
+        if self._window:
             try:
-                self.window.evaluate_js(f"window.ui && ui.render({json.dumps(self._state())})")
+                self._window.evaluate_js(f"window.ui && ui.render({json.dumps(self._state())})")
             except Exception:
                 pass
 
@@ -95,18 +100,18 @@ class Api:
 
     def pick_files(self):
         exts = ";".join(f"*{e}" for e in sorted(core.AUDIO_EXTS))
-        res = self.window.create_file_dialog(webview.OPEN_DIALOG, allow_multiple=True,
+        res = self._window.create_file_dialog(webview.OPEN_DIALOG, allow_multiple=True,
                                              file_types=(f"Audio ({exts})", "All files (*.*)"))
         if res:
             self.add_paths(res)
 
     def pick_folder(self):
-        res = self.window.create_file_dialog(webview.FOLDER_DIALOG)
+        res = self._window.create_file_dialog(webview.FOLDER_DIALOG)
         if res:
             self.add_paths(res)
 
     def pick_output(self):
-        res = self.window.create_file_dialog(webview.FOLDER_DIALOG, directory=self.settings["output"])
+        res = self._window.create_file_dialog(webview.FOLDER_DIALOG, directory=self.settings["output"])
         if res:
             self.settings["output"] = res[0]
             self._save()
@@ -125,10 +130,9 @@ class Api:
             self._save()
         self._push()
 
-    def set_look(self, look):
-        if look in LOOKS:
-            self.settings["look"] = look
-            self._save()
+    def set_look(self, change):
+        self.settings.update({k: v for k, v in change.items() if v in LOOK.get(k, ())})
+        self._save()
         self._push()
 
     def remove(self, item_id):
@@ -216,7 +220,7 @@ def main():
         "Burrow Splitter", str(HERE / "ui" / "index.html"), js_api=api,
         width=980, height=820, min_size=(760, 560), background_color="#1c1512",
     )
-    api.window = window
+    api._window = window
     webview.start(bind, (window, api))
     if api.splitter:
         api.splitter.close()

@@ -36,6 +36,8 @@ It uses your NVIDIA card on Windows if you have one, and the Apple Silicon GPU o
 3. Pick which stems you want, and where they go (default: `Music/Burrow Splitter`).
 4. Press **Split**. Each track gets its own folder: `<Track name>/<Track name> - Vocals.wav` and so on.
 
+**Look** at the top right changes the skin and the movement. On a Mac the skins need macOS 14.5 or newer.
+
 Tracks that already have stems show as "Already split" and are skipped. Use **Redo** to split one again.
 The first split downloads the models (about 700 MB) into `models`.
 

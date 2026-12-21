@@ -1,5 +1,11 @@
 # Changelog
 
+## New in 0.3.0: One look for everything
+- **The shared Burrow look.** Colours, buttons, cards and movement now come from [burrow-ui](https://github.com/vanir-hiem/burrow-ui), the same as the other Burrow apps. Press **Look** at the top right to choose from nine skins: Burrow Classic, Dark, Sunrise, Lilac, Dusk, Midnight, Glass, Paper and Notebook. The old Clear look is now Glass.
+- **A wave outline and a magnetic feel.** A living outline follows whatever you point at, and buttons lean toward the pointer a little. Both have a switch under Look, where you can also pick the wave's colour. If your computer asks for less motion, everything stays still.
+- **The window opens faster on Windows.** It could hang for a long time while starting.
+- In a small window the queue no longer disappears; the window scrolls instead.
+
 ## New in 0.2.0: Glass look and a real installer
 - **An installer for people who don't want a terminal.** Windows: `Burrow-Splitter-Setup-<version>.exe` (no admin rights, Start menu and desktop shortcut). Mac (Apple Silicon): `Burrow-Splitter-<version>-mac.dmg`. Both are small; the first time you open the app it downloads what it needs (about 3 GB, 5 to 15 minutes) with a progress window, then it opens straight away. The engine, models and settings live in your user folder (`%LOCALAPPDATA%\Burrow Splitter` on Windows, `~/Library/Application Support/Burrow Splitter` on Mac). The scripts and running from the folder still work as before.
 - Neither installer is code-signed: Windows may show "Windows protected your PC" (More info, Run anyway) and on Mac you right-click the app and choose Open the first time.

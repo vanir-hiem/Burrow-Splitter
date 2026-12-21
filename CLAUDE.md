@@ -8,7 +8,7 @@ details (names, paths with real usernames, hostnames, track libraries).
 - Setup: `setup_mac.command` / `setup_windows.bat` (uv makes `.venv` with Python 3.12, `--torch-backend auto` picks CUDA when present).
   By hand: `uv venv --python 3.12 .venv && uv pip install --python .venv -r requirements.txt`.
 - Window: `.venv/bin/python burrow_splitter_gui.py`. Command line: `python burrow_splitter.py <input> -o <output> [--stems Vocals,Drums] [--redo]`.
-- No unit tests yet. Check a change by splitting a short clip with the command line, then opening the window and splitting from there.
+- `python -m unittest discover tests` covers the look settings only. Check any other change by splitting a short clip with the command line, then opening the window and splitting from there.
 - Headless Linux: the window needs `pywebview[qt]` and runs under `xvfb-run`. The page alone can be previewed by opening `ui/index.html` and calling `ui.render(state)` with a sample state.
 
 ## Where things go
@@ -18,12 +18,14 @@ details (names, paths with real usernames, hostnames, track libraries).
 - `burrow_splitter_gui.py`: pywebview window. `Api` owns the queue and settings (`settings.json`, gitignored) and pushes
   the whole state to the page with `ui.render(state)`. Splitting runs on one background thread. File drops are read in
   Python (`pywebviewFullPath`), not in the page.
-- `ui/`: the page (plain HTML, CSS, JS). Calls Python through `pywebview.api.<method>`.
+- `ui/`: the page (plain HTML, CSS, JS). Calls Python through `pywebview.api.<method>`. `style.css` is layout only.
+- `ui/burrow-ui/`: an unchanged copy of the shared look, [burrow-ui](https://github.com/vanir-hiem/burrow-ui). Never edit it here; its README says how to update it.
+- Keep `Api` attributes that aren't for the page private (`_window`): pywebview walks every public one, and walking the window hangs the start on Windows.
 - Progress comes from hooking tqdm's `update` (`_hook_progress`): pass 1 is 0 to 60%, pass 2 60 to 97%, saving the rest.
 
 ## Rules
-- Look matches burrow-hub and burrow-buddy: palette in `ui/style.css` `:root` (bg `#1c1512`, card `#2c221d`, accent `#e0a35a`),
-  headings in the `osrs` class (Consolas, yellow `#ff0` / orange `#ff981f`, 1px black shadow), body in Segoe UI. Keep new UI in that style.
+- The look comes from burrow-ui: use its parts (`bu-card`, `bu-btn`, `bu-chip`, ...) and `--bu-*` values, and no fixed colours apart from the
+  six stem dots. Check a change to the page in a dark skin, a light skin and Glass. The look settings and what they may be are in `LOOK` (`burrow_splitter_gui.py`).
 - Output naming is `<out>/<Track>/<Track> - <Stem>.wav`. Tracks with every chosen stem present are skipped; don't change the names without a migration.
 - Stems keep the original level (`normalization_threshold=1.0`). Don't normalize per stem.
 - Model weights download to `models/` at first run and are never committed.

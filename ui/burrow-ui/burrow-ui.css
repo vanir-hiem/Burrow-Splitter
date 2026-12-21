@@ -1,0 +1,145 @@
+/* Burrow UI: one set of colours and one drawing of each part, for every Burrow app.
+   Pick a skin with <html data-bu-skin="classic">. A skin only sets values; parts never know which skin is on.
+   Everything sits in the cascade layer "burrow", so a plain rule in an app always wins without !important. */
+@layer burrow{
+
+/* ---- values every skin shares ---- */
+:root{
+  color-scheme:dark;
+  --bu-page:#1c1512;--bu-side:#241b17;--bu-card:#2c221d;--bu-well:#1e1714;--bu-sel:#3a2c24;--bu-float:#2c221d;
+  --bu-line:#3d3029;--bu-edge:#3d3029;--bu-ink:#f6ead8;--bu-muted:#bfae98;
+  --bu-accent:#e0a35a;--bu-main:#e0a35a;--bu-main-line:#e0a35a;--bu-on:#2a1a0e;
+  --bu-ok:light-dark(#2f7a3c,#7fca8a);--bu-ok-bg:light-dark(#e6f2e7,#1d2b1f);
+  --bu-warn:light-dark(#8a5a00,#e6b85c);--bu-warn-bg:light-dark(#fbf0d9,#2d2615);
+  --bu-bad:light-dark(#a1342a,#ef8a7f);--bu-bad-bg:light-dark(#f8e4e1,#33201d);
+  --bu-r:12px;--bu-r-button:8px;--bu-r-field:8px;--bu-lit:none;
+  --bu-font:"Segoe UI",system-ui,sans-serif;
+  --bu-wave:#3ef0ff;
+  /* the side bar may have its own colours (Notebook does); otherwise it follows the page */
+  --bu-side-ink:var(--bu-ink);--bu-side-muted:var(--bu-muted);--bu-side-sel:var(--bu-sel);--bu-side-well:var(--bu-well);--bu-side-line:var(--bu-line);
+  --bu-side-accent:var(--bu-accent);--bu-side-main:var(--bu-main);--bu-side-main-line:var(--bu-main-line);--bu-side-on:var(--bu-on);
+}
+
+/* ---- skins. Classic is the set above ---- */
+:root[data-bu-skin=dark]{
+  --bu-page:#151617;--bu-side:#1b1c1e;--bu-card:#222325;--bu-well:#171819;--bu-sel:#2c2d2f;--bu-float:#222325;
+  --bu-line:#2f3133;--bu-edge:#2f3133;--bu-ink:#dfe0e1;--bu-muted:#a3a5aa;--bu-on:#1a1b1c;
+}
+:root[data-bu-skin=sunrise]{
+  color-scheme:light;
+  --bu-page:linear-gradient(160deg,#fff7ec 0%,#ffe6d2 55%,#ffd3c0 100%);--bu-side:rgba(255,240,226,.55);--bu-card:#fcf9f6;--bu-well:#f8ede6;--bu-sel:#edd2c3;--bu-float:#fcf9f6;
+  --bu-line:#eccebd;--bu-edge:#eccebd;--bu-ink:#391f11;--bu-muted:#84451f;
+  --bu-accent:#915716;--bu-main:#915716;--bu-main-line:#915716;--bu-on:#f9f0ea;
+}
+:root[data-bu-skin=lilac]{
+  color-scheme:light;
+  --bu-page:linear-gradient(160deg,#fcfaff 0%,#eee6fb 55%,#e1d4f6 100%);--bu-side:rgba(244,238,253,.6);--bu-card:#f9f8fb;--bu-well:#eeeaf4;--bu-sel:#d5cce4;--bu-float:#f9f8fb;
+  --bu-line:#d1c7e2;--bu-edge:#d1c7e2;--bu-ink:#221931;--bu-muted:#58417f;
+  --bu-accent:#7a4fc4;--bu-main:#7a4fc4;--bu-main-line:#7a4fc4;--bu-on:#f1edf6;
+}
+:root[data-bu-skin=dusk]{
+  --bu-page:linear-gradient(160deg,#3a1d3c 0%,#2b1b26 50%,#2a1d17 100%);--bu-side:rgba(20,10,18,.45);--bu-card:#2c1d27;--bu-well:#1e141b;--bu-sel:#382633;--bu-float:#2c1d27;
+  --bu-line:#3d2937;--bu-edge:#3d2937;--bu-ink:#ece2e9;--bu-muted:#bc9bb2;
+  --bu-accent:#e0559f;--bu-main:#e0559f;--bu-main-line:#e0559f;--bu-on:#22161e;
+}
+:root[data-bu-skin=midnight]{
+  --bu-page:linear-gradient(160deg,#1c2a4a 0%,#151d2e 50%,#121418 100%);--bu-side:rgba(8,12,22,.45);--bu-card:#192030;--bu-well:#111621;--bu-sel:#20293e;--bu-float:#192030;
+  --bu-line:#232c43;--bu-edge:#232c43;--bu-ink:#e1e5ed;--bu-muted:#91a1c6;
+  --bu-accent:#6fa8ff;--bu-main:#6fa8ff;--bu-main-line:#6fa8ff;--bu-on:#131825;
+}
+/* Paper (from Burrow Server) and Notebook (from Burrow Writer) follow the computer's light or dark setting */
+:root[data-bu-skin=paper]{
+  color-scheme:light dark;
+  --bu-page:light-dark(#f7f4ee,#171614);--bu-side:light-dark(#fffdf8,#201f1c);--bu-card:light-dark(#fffdf8,#201f1c);--bu-well:light-dark(#f7f4ee,#171614);--bu-sel:light-dark(#e7f0ee,#1d2b2a);--bu-float:light-dark(#fffdf8,#201f1c);
+  --bu-line:light-dark(#e2dccf,#35322d);--bu-edge:light-dark(#1f5f5b,#5fb3ab);--bu-ink:light-dark(#1f1d1a,#ece7dd);--bu-muted:light-dark(#6b645a,#a59d90);
+  --bu-accent:light-dark(#1f5f5b,#5fb3ab);--bu-main:light-dark(#1f5f5b,#5fb3ab);--bu-main-line:light-dark(#1f5f5b,#5fb3ab);--bu-on:light-dark(#ffffff,#0f1a19);
+}
+:root[data-bu-skin=notebook]{
+  color-scheme:light dark;
+  --bu-page:light-dark(#eeeeec,#191b21);--bu-side:light-dark(#233a80,#141a30);--bu-card:light-dark(#ffffff,#23262e);--bu-well:light-dark(#eeeeec,#191b21);--bu-sel:light-dark(#d3d4d6,#3a3e49);--bu-float:light-dark(#ffffff,#23262e);
+  --bu-line:light-dark(#d3d4d6,#3a3e49);--bu-edge:light-dark(#d3d4d6,#3a3e49);--bu-ink:light-dark(#22252d,#e8e9ee);--bu-muted:light-dark(#5b606d,#a6abb9);
+  --bu-accent:light-dark(#233a80,#ffd257);--bu-main:light-dark(#233a80,#ffd257);--bu-main-line:light-dark(#233a80,#ffd257);--bu-on:light-dark(#ffffff,#22252d);
+  --bu-side-ink:#ffffff;--bu-side-muted:#c3cdec;--bu-side-sel:light-dark(#3a54a6,#2b3869);--bu-side-well:light-dark(#1b2d66,#0e1324);--bu-side-line:light-dark(#3a54a6,#2b3869);
+  --bu-side-accent:#ffd257;--bu-side-main:#ffd257;--bu-side-main-line:#ffd257;--bu-side-on:#22252d;
+}
+:root[data-bu-skin=glass]{
+  --bu-page:rgba(14,12,22,.72);--bu-side:rgba(0,0,0,.18);--bu-card:rgba(255,255,255,.055);--bu-well:rgba(0,0,0,.22);--bu-sel:rgba(255,255,255,.13);--bu-float:#26222f;
+  --bu-line:rgba(255,255,255,.13);--bu-edge:rgba(255,255,255,.34);--bu-ink:#f5f3ff;--bu-muted:#d4cfe0;
+  --bu-main:rgba(224,163,90,.26);--bu-main-line:rgba(224,163,90,.75);--bu-on:#ffffff;
+  --bu-r:16px;--bu-r-button:999px;--bu-r-field:10px;--bu-lit:inset 0 1px 0 rgba(255,255,255,.16);
+}
+/* Glass draws its own backdrop. An app whose window really is see-through adds data-bu-see-through to <html>. */
+:root[data-bu-skin=glass]:not([data-bu-see-through]){
+  background:radial-gradient(50% 60% at 14% 20%,#5f8fd8,transparent 72%),radial-gradient(46% 60% at 88% 12%,#e08a5a,transparent 72%),radial-gradient(60% 60% at 70% 96%,#8a4fb0,transparent 72%),linear-gradient(160deg,#2c4a72,#3a2a4c);
+  background-attachment:fixed;
+}
+
+/* ---- parts ---- */
+body{margin:0;min-height:100vh;background:var(--bu-page);background-attachment:fixed;color:var(--bu-ink);font-family:var(--bu-font)}
+.bu-bar{
+  background:var(--bu-side);border:0 solid var(--bu-side-line);color:var(--bu-side-ink);
+  --bu-ink:var(--bu-side-ink);--bu-muted:var(--bu-side-muted);--bu-sel:var(--bu-side-sel);--bu-well:var(--bu-side-well);--bu-line:var(--bu-side-line);
+  --bu-accent:var(--bu-side-accent);--bu-main:var(--bu-side-main);--bu-main-line:var(--bu-side-main-line);--bu-on:var(--bu-side-on);
+}
+.bu-card{background:var(--bu-card);color:var(--bu-ink);border:1px solid var(--bu-line);border-radius:var(--bu-r);box-shadow:var(--bu-lit);padding:16px}
+.bu-row{background:var(--bu-well);color:var(--bu-ink);border:1px solid var(--bu-line);border-radius:calc(var(--bu-r) - 4px);padding:10px 12px}
+.bu-title{margin:0;font-weight:700;color:var(--bu-ink);text-shadow:none}
+.bu-quiet{color:var(--bu-muted)}
+
+:is(.bu-btn,.bu-btn2,.bu-tab,.bu-chip){font:600 14px/1.2 var(--bu-font);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+:is(button,a,[role=button],[role=tab]):is(.bu-btn,.bu-btn2,.bu-tab,.bu-chip){cursor:pointer}
+:is(.bu-btn,.bu-btn2){min-height:36px;padding:8px 16px;border:1px solid var(--bu-main-line);border-radius:var(--bu-r-button);box-shadow:var(--bu-lit)}
+.bu-btn{background:var(--bu-main);color:var(--bu-on)}
+.bu-btn2{background:transparent;color:var(--bu-ink);border-color:var(--bu-edge)}
+:is(.bu-btn2,.bu-tab,button.bu-chip):hover{background:var(--bu-sel)}
+.bu-tabs{display:inline-flex;gap:3px;padding:3px;background:var(--bu-well);border:1px solid var(--bu-line);border-radius:999px}
+.bu-tab{min-height:32px;padding:6px 14px;background:transparent;color:var(--bu-muted);border:1px solid transparent;border-radius:999px}
+:is(.bu-tab,.bu-chip):is([aria-selected=true],[aria-pressed=true],[aria-current]:not([aria-current=false])){background:var(--bu-sel);color:var(--bu-ink);box-shadow:var(--bu-lit)}
+.bu-chip{padding:4px 11px;font-size:12px;background:transparent;color:var(--bu-muted);border:1px solid var(--bu-line);border-radius:999px}
+.bu-chip[aria-pressed=true]{border-color:var(--bu-accent)}
+
+.bu-field{font:400 14px/1.4 var(--bu-font);min-height:36px;padding:7px 12px;background:var(--bu-well);color:var(--bu-ink);border:1px solid var(--bu-line);border-radius:var(--bu-r-field)}
+.bu-field::placeholder{color:var(--bu-muted);opacity:1}
+select.bu-field option{background:var(--bu-float);color:var(--bu-ink)}
+/* <input type="checkbox" role="switch" class="bu-switch"> */
+.bu-switch{appearance:none;box-sizing:border-box;position:relative;flex:none;width:42px;height:24px;margin:0;border:1px solid var(--bu-muted);border-radius:999px;background:var(--bu-well);cursor:pointer}
+.bu-switch::before{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--bu-muted);transition:transform .16s ease}
+.bu-switch:checked{background:var(--bu-main);border-color:var(--bu-main-line)}
+.bu-switch:checked::before{transform:translateX(18px);background:var(--bu-on)}
+.bu-meter{height:8px;background:var(--bu-well);border-radius:999px;overflow:hidden}
+.bu-meter>i{display:block;height:100%;background:var(--bu-accent);border-radius:999px}
+
+:is(.bu-menu,.bu-pop,.bu-msg){background:var(--bu-float);color:var(--bu-ink);border:1px solid var(--bu-line);border-radius:var(--bu-r);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.bu-menu{display:grid;min-width:200px;padding:6px}
+.bu-menu>:is(button,a){font:400 14px/1.3 var(--bu-font);text-align:start;text-decoration:none;padding:8px 10px;background:none;color:inherit;border:0;border-radius:calc(var(--bu-r) - 4px);cursor:pointer}
+.bu-menu>:is(button,a):is(:hover,:focus-visible){background:var(--bu-sel)}
+.bu-pop{padding:20px;max-width:min(480px,calc(100vw - 32px))}
+.bu-pop::backdrop{background:rgba(0,0,0,.5)}
+.bu-msg{padding:12px 16px;border-left:4px solid var(--bu-accent)}
+/* good, warning and trouble: add to a chip, row or message */
+.bu-ok{--bu-state:var(--bu-ok);--bu-state-bg:var(--bu-ok-bg)}
+.bu-warn{--bu-state:var(--bu-warn);--bu-state-bg:var(--bu-warn-bg)}
+.bu-bad{--bu-state:var(--bu-bad);--bu-state-bg:var(--bu-bad-bg)}
+.bu-chip:is(.bu-ok,.bu-warn,.bu-bad){color:var(--bu-state);background:var(--bu-state-bg);border-color:var(--bu-state)}
+:is(.bu-row,.bu-msg):is(.bu-ok,.bu-warn,.bu-bad){border-left:4px solid var(--bu-state)}
+
+:is(.bu-btn,.bu-btn2,.bu-tab,.bu-chip,.bu-field,.bu-switch):disabled{opacity:.5;cursor:default}
+:is(.bu-btn,.bu-btn2,.bu-tab,.bu-chip,.bu-field,.bu-switch,.bu-card,.bu-row,.bu-menu>*):focus-visible{outline:2px solid var(--bu-accent);outline-offset:2px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bu-line) padding-box;border:2px solid transparent;border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background-color:var(--bu-accent)}
+
+/* ---- movement. burrow-ui.js adds .bu-waves while the wave is on, and draws the ring and the pull ---- */
+.bu-waves :is(.bu-card,.bu-btn,.bu-btn2,.bu-tab,.bu-chip):is(:hover,:focus-visible):not(:disabled,:is([data-bu-still],dialog,[popover]) *,[data-bu-still]){border-color:transparent;outline:0}
+#bu-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:9000;overflow:visible;display:none}
+#bu-ring path{fill:none;stroke:var(--bu-wave);stroke-linecap:round;stroke-linejoin:round}
+#bu-ring .r0{stroke-width:1.2;opacity:.45}#bu-ring .r1{stroke-width:1.6;opacity:.55}#bu-ring .r2{stroke-width:2.4}#bu-ring .r3{stroke:#fff;stroke-width:1.6}
+.bu-pull{transition:transform .45s cubic-bezier(.2,.9,.25,1.25)}
+.bu-pull.bu-near{transition:transform .12s ease-out}
+/* put on a page when it is shown: it rises in with a small bounce */
+.bu-page{animation:bu-page-in .5s cubic-bezier(.34,1.5,.64,1) backwards}
+@keyframes bu-page-in{from{opacity:0;transform:translateY(12px)}}
+.bu-calm .bu-page{animation:none}
+@media (prefers-reduced-motion:reduce){.bu-page{animation:none}.bu-switch::before{transition:none}}
+}

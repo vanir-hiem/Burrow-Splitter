@@ -29,16 +29,21 @@ class Look(unittest.TestCase):
         app = (ROOT / "ui/app.js").read_text(encoding="utf-8")
         self.assertEqual(tuple(re.findall(r'"(#\w+)":', re.search(r"COLOURS = \{(.*?)\}", app)[1])), gui.WAVE_COLORS)
 
+    def test_a_fresh_install_opens_in_glass_and_older_settings_keep_classic(self):
+        self.assertEqual(gui.load_settings()["look"], "glass")
+        self.file.write_text(json.dumps({"output": "X"}))
+        self.assertEqual(gui.load_settings()["look"], "classic")
+
     def test_old_settings_still_load(self):
         self.file.write_text(json.dumps({"look": "clear", "output": "X", "stems": ["Vocals"]}))
         s = gui.load_settings()
         self.assertEqual((s["look"], s["output"], s["stems"], s["wave"]), ("glass", "X", ["Vocals"], True))
 
     def test_choices_are_saved_and_unknown_values_ignored(self):
-        gui.Api().set_look({"look": "dusk", "wave": False})
+        gui.Api().set_look({"look": "dusk", "ripple": False})
         gui.Api().set_look({"look": "nope", "waveColor": "red", "output": "Y"})
         s = gui.load_settings()
-        self.assertEqual((s["look"], s["wave"], s["waveColor"]), ("dusk", False, "#3ef0ff"))
+        self.assertEqual((s["look"], s["ripple"], s["waveColor"]), ("dusk", False, "#3ef0ff"))
         self.assertNotEqual(s["output"], "Y")
 
 

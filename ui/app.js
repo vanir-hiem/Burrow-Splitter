@@ -16,13 +16,15 @@ function put(el, html) {
 window.ui = {
   render(state) {
     S = state;
-    const { look, wave, magnetic, waveColor } = state.settings;
+    const { look, wave, ripple, magnetic, waveColor } = state.settings;
     $("skin").value = BurrowUI.setSkin(look);
     $("wave").checked = wave;
+    $("ripple").checked = ripple;
+    $("ripple").disabled = !wave;
     $("magnetic").checked = magnetic;
     document.documentElement.classList.toggle("ink", waveColor === "#000000");
     for (const b of $("colours").children) b.setAttribute("aria-pressed", String(b.dataset.c === waveColor));
-    BurrowUI.set({ wave, magnetic, colour: waveColor });
+    BurrowUI.set({ wave, ripple, magnetic, colour: waveColor });
 
     const up = state.update;
     $("version").textContent = `Version ${up.version}.`;
@@ -101,7 +103,7 @@ document.addEventListener("click", (e) => {
 });
 
 $("skin").addEventListener("change", (e) => pywebview.api.set_look({ look: e.target.value }));
-for (const id of ["wave", "magnetic"]) $(id).addEventListener("change", (e) => pywebview.api.set_look({ [id]: e.target.checked }));
+for (const id of ["wave", "ripple", "magnetic"]) $(id).addEventListener("change", (e) => pywebview.api.set_look({ [id]: e.target.checked }));
 
 // Every card here is as wide as the window, so the buttons inside are what leans toward the pointer ("card: .none").
 BurrowUI.start({ pull: ":is(.bu-btn,.bu-btn2,.bu-chip):not(:disabled)", card: ".none" });

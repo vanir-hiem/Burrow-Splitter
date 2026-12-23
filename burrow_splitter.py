@@ -7,8 +7,10 @@ Use the window (burrow_splitter_gui.py, started by the run_ scripts) or the comm
     python burrow_splitter.py [input folder] [-o output folder] [--redo] [--stems Vocals,Drums]
 """
 import argparse
+import gc
 import logging
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -89,11 +91,13 @@ class Splitter:
         self.log = log
         self.work_dir = Path(tempfile.mkdtemp(prefix="burrow_"))
         self.sep_vocal = self.sep_split = None
+        self.gpu_failures = 0
+        self.cpu = False  # True once a Mac's graphics chip has failed twice: the rest of this session runs on the processor
 
     def _make(self):
         from audio_separator.separator import Separator
 
-        return Separator(
+        sep = Separator(
             log_level=logging.WARNING,
             model_file_dir=str(MODEL_DIR),
             output_dir=str(self.work_dir),
@@ -102,6 +106,9 @@ class Splitter:
             normalization_threshold=1.0,
             sample_rate=44100,
         )
+        if self.cpu:
+            sep.torch_device = sep.torch_device_cpu
+        return sep
 
     def load(self):
         if self.sep_vocal:
@@ -119,13 +126,28 @@ class Splitter:
 
     def split(self, src: Path, out_dir: Path, stems=STEMS, progress=None):
         """Split one track. progress(fraction, label) is called along the way."""
+        progress = progress or (lambda f, label: None)
+        while not self.cpu:
+            try:
+                return self._split(src, out_dir, stems, progress)
+            except RuntimeError as e:
+                # PyTorch builds its Metal programs while it runs, and macOS sometimes refuses one ("Failed to created pipeline state object").
+                if not re.search(r"pipeline state|MPS backend|Error Domain=", str(e)):
+                    raise
+                self.gpu_failures += 1
+                self.cpu = self.gpu_failures > 1  # one fresh try on the graphics chip, because the processor is many times slower
+                logging.getLogger("burrow").exception("The graphics chip failed on %s; trying again on the %s", src, "processor" if self.cpu else "graphics chip")
+            self.sep_vocal = self.sep_split = None
+            gc.collect()  # let go of the models before loading them again
+        return self._split(src, out_dir, stems, lambda f, label: progress(f, label if f >= 1 else label + " (on the processor, much slower)"))
+
+    def _split(self, src, out_dir, stems, progress):
         import numpy as np
         import soundfile as sf
 
         self.load()
         src, out_dir = Path(src), Path(out_dir)
         track = src.stem
-        progress = progress or (lambda f, label: None)
         wd = self.work_dir
         for f in wd.iterdir():
             f.unlink()

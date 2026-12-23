@@ -1,5 +1,11 @@
 # Changelog
 
+## New in 0.5.1: Steadier on a Mac
+- **A graphics error no longer ends the split.** When a Mac's graphics chip fails ("Failed to created pipeline state object"), Splitter tries that track again. If it fails twice, it works on the processor until you reopen it. That is much slower, but it finishes.
+- **One file window at a time.** Clicking Add tracks while the app was slow opened one window for every click.
+- **Dropped files are found in more cases,** such as names with accents or a % sign. If a drop can't be used, the window now says so.
+- **Details** on a failed track opens the full error, saved in `splitter.log` next to the settings. It stays on your computer.
+
 ## New in 0.5.0: Make it yours
 - **Settings** (top right, it was called Look): the skin, the outline, its wave animation and colour, and the magnetic pull.
 - **The outline and its wave are separate now.** Turn off Wave animation to keep a still outline.

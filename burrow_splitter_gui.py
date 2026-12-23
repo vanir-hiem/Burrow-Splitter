@@ -1,16 +1,19 @@
 """Burrow Splitter window. Drag tracks in, pick stems, press Split."""
 import json
+import logging
+import logging.handlers
 import os
+import platform
 import subprocess
 import sys
 import threading
 import time
-import traceback
 import webbrowser
+from importlib import metadata
 from pathlib import Path
 
 import webview
-from webview.dom import DOMEventHandler
+from webview.dom import DOMEventHandler, _dnd_state
 
 import burrow_splitter as core
 import updates
@@ -22,6 +25,8 @@ WAVE_COLORS = ("#3ef0ff", "#ff4fd8", "#ffb347", "#7dff6a", "#000000")  # the nam
 LOOK = {"look": SKINS, "wave": (True, False), "ripple": (True, False), "magnetic": (True, False), "waveColor": WAVE_COLORS}  # each look setting and what it may be
 VERSION = (HERE / "VERSION").read_text().strip()
 UPDATES = SETTINGS.parent / "updates"
+LOG = SETTINGS.parent / "splitter.log"
+log = logging.getLogger("burrow")
 CAN_INSTALL = sys.platform == "win32" and bool(os.environ.get("BURROW_SPLITTER_HOME"))  # the installed Windows app; anywhere else, open the download page
 DEFAULTS = {"output": str(Path.home() / "Music" / "Burrow Splitter"), "stems": core.STEMS, **{k: allowed[0] for k, allowed in LOOK.items()}}
 
@@ -61,6 +66,8 @@ class Api:
         self._release = None
         self._next = 1
         self._lock = threading.Lock()
+        self._dialog = threading.Lock()
+        self.note = ""  # shown under the drop area
         threading.Thread(target=self._detect_device, daemon=True).start()
 
     # ---- helpers -------------------------------------------------------
@@ -79,6 +86,7 @@ class Api:
             "device": self.device,
             "stemNames": core.STEMS,
             "update": self.update,
+            "note": self.note,
         }
 
     def _push(self):
@@ -89,9 +97,15 @@ class Api:
                 pass
 
     def add_paths(self, paths):
+        try:
+            found = core.find_tracks(paths)
+        except OSError:
+            log.exception("Couldn't read %s", paths)
+            found = []
+        self.note = "" if found else "No audio in there that Splitter can read. Try Add tracks."
         with self._lock:
             known = {q["path"] for q in self.queue}
-            for f in core.find_tracks(paths):
+            for f in found:
                 if str(f) in known:
                     continue
                 done = core.is_done(self.settings["output"], f.stem, self.settings["stems"])
@@ -108,20 +122,28 @@ class Api:
     def state(self):
         return self._state()
 
+    def _ask(self, *args, **kw):
+        """One file window at a time: clicks made while the app is slow would each open their own."""
+        if not self._dialog.acquire(blocking=False):
+            return None
+        try:
+            return self._window.create_file_dialog(*args, **kw)
+        finally:
+            self._dialog.release()
+
     def pick_files(self):
         exts = ";".join(f"*{e}" for e in sorted(core.AUDIO_EXTS))
-        res = self._window.create_file_dialog(webview.OPEN_DIALOG, allow_multiple=True,
-                                             file_types=(f"Audio ({exts})", "All files (*.*)"))
+        res = self._ask(webview.OPEN_DIALOG, allow_multiple=True, file_types=(f"Audio ({exts})", "All files (*.*)"))
         if res:
             self.add_paths(res)
 
     def pick_folder(self):
-        res = self._window.create_file_dialog(webview.FOLDER_DIALOG)
+        res = self._ask(webview.FOLDER_DIALOG)
         if res:
             self.add_paths(res)
 
     def pick_output(self):
-        res = self._window.create_file_dialog(webview.FOLDER_DIALOG, directory=self.settings["output"])
+        res = self._ask(webview.FOLDER_DIALOG, directory=self.settings["output"])
         if res:
             self.settings["output"] = res[0]
             self._save()
@@ -167,6 +189,9 @@ class Api:
         for q in self.queue:
             if q["id"] == item_id and Path(q["out"]).exists():
                 open_path(q["out"])
+
+    def open_log(self):
+        open_path(LOG)
 
     def start(self):
         if self.running or self.update["busy"]:
@@ -234,8 +259,10 @@ class Api:
                     self.splitter.split(item["path"], out, stems, progress)
                     item.update(status="done", pct=100, label=f"Done in {time.time() - t0:.0f}s")
                 except Exception as e:
-                    traceback.print_exc()
+                    log.exception("Failed: %s", item["path"])
                     item.update(status="failed", label=f"Failed: {e}"[:160])
+                if self.splitter.cpu:
+                    self.device = "CPU"
                 self._push()
         finally:
             self.running = False
@@ -245,19 +272,34 @@ class Api:
 def on_drop(api, e):
     files = e.get("dataTransfer", {}).get("files", [])
     paths = [f.get("pywebviewFullPath") for f in files if f.get("pywebviewFullPath")]
-    if paths:
-        threading.Thread(target=api.add_paths, args=(paths,), daemon=True).start()
+    # pywebview pairs each file with its path by name. When the names differ (accents on a Mac, a % sign) the path stays behind here.
+    paths += [p for _, p in _dnd_state["paths"]]
+    _dnd_state["paths"].clear()
+    log.info("Dropped %s, paths %s", [f.get("name") for f in files], paths)
+    threading.Thread(target=api.add_paths, args=(paths,), daemon=True).start()
 
 
 def bind(window, api):
     window.dom.document.events.dragover += DOMEventHandler(lambda e: None, True, True)
     window.dom.document.events.drop += DOMEventHandler(lambda e: on_drop(api, e), True, True)
+    log.info("Ready for drops")
     api._push()
     updates.tidy(UPDATES)
     api.check_update()
 
 
+def start_log():
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    h = logging.handlers.RotatingFileHandler(LOG, maxBytes=500_000, backupCount=1, encoding="utf-8")
+    h.setFormatter(logging.Formatter("%(asctime)s %(name)s %(levelname)s %(message)s"))
+    logging.getLogger().addHandler(h)
+    log.setLevel(logging.INFO)
+    have = {p: metadata.version(p) for p in ("torch", "audio-separator", "pywebview")}
+    log.info("Burrow Splitter %s, %s, %s, %s", VERSION, platform.platform(), platform.machine(), have)
+
+
 def main():
+    start_log()
     api = Api()
     window = webview.create_window(
         "Burrow Splitter", str(HERE / "ui" / "index.html"), js_api=api,

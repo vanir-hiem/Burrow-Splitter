@@ -26,6 +26,8 @@ window.ui = {
     for (const b of $("colours").children) b.setAttribute("aria-pressed", String(b.dataset.c === waveColor));
     BurrowUI.set({ wave, ripple, magnetic, colour: waveColor });
 
+    $("note").textContent = state.note;
+
     const up = state.update;
     $("version").textContent = `Version ${up.version}.`;
     $("upmsg").textContent = up.msg;
@@ -73,7 +75,7 @@ window.ui = {
 function row(x) {
   const acts = [];
   if (x.status === "done") acts.push(`<button class="bu-btn2 s" data-a="open" data-id="${x.id}">Open</button>`, `<button class="bu-btn2 s" data-a="redo" data-id="${x.id}">Redo</button>`);
-  if (x.status === "failed") acts.push(`<button class="bu-btn2 s" data-a="redo" data-id="${x.id}">Retry</button>`);
+  if (x.status === "failed") acts.push(`<button class="bu-btn2 s" data-a="redo" data-id="${x.id}">Retry</button>`, `<button class="bu-btn2 s" data-a="open_log">Details</button>`);
   if (x.status !== "working") acts.push(`<button class="bu-btn2 s" data-a="remove" data-id="${x.id}" title="Remove" aria-label="Remove">✕</button>`);
   const bar = x.status === "working" ? `<span class="bu-meter"><i style="width:${x.pct}%"></i></span><span class="pct">${x.pct}%</span>` : "";
   return `<span class="nm" title="${esc(x.path)}">${esc(x.name)}</span>
@@ -96,7 +98,7 @@ document.addEventListener("click", (e) => {
     on.has(b.dataset.s) ? on.delete(b.dataset.s) : on.add(b.dataset.s);
     if (on.size) pywebview.api.set_stems([...on]);
   } else if (b.dataset.a) {
-    pywebview.api[b.dataset.a === "open" ? "open_item" : b.dataset.a](Number(b.dataset.id));
+    b.dataset.a === "open_log" ? pywebview.api.open_log() : pywebview.api[b.dataset.a === "open" ? "open_item" : b.dataset.a](Number(b.dataset.id));
   } else if (b.id === "go") {
     S.running ? pywebview.api.stop() : pywebview.api.start();
   }

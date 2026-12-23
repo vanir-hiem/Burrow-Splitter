@@ -8,7 +8,7 @@ details (names, paths with real usernames, hostnames, track libraries).
 - Setup: `setup_mac.command` / `setup_windows.bat` (uv makes `.venv` with Python 3.12, `--torch-backend auto` picks CUDA when present).
   By hand: `uv venv --python 3.12 .venv && uv pip install --python .venv -r requirements.txt`.
 - Window: `.venv/bin/python burrow_splitter_gui.py`. Command line: `python burrow_splitter.py <input> -o <output> [--stems Vocals,Drums] [--redo]`.
-- `python -m unittest discover tests` covers the look settings and updates only. Check any other change by splitting a short clip with the command line, then opening the window and splitting from there.
+- `python -m unittest discover tests` covers the look settings, updates, and the Mac fixes (with a stand-in engine) only. Check any other change by splitting a short clip with the command line, then opening the window and splitting from there.
 - Headless Linux: the window needs `pywebview[qt]` and runs under `xvfb-run`. The page alone can be previewed by opening `ui/index.html` and calling `ui.render(state)` with a sample state.
 
 ## Where things go
@@ -22,6 +22,8 @@ details (names, paths with real usernames, hostnames, track libraries).
 - `ui/`: the page (plain HTML, CSS, JS). Calls Python through `pywebview.api.<method>`. `style.css` is layout only.
 - `ui/burrow-ui/`: an unchanged copy of the shared look, [burrow-ui](https://github.com/vanir-hiem/burrow-ui). Never edit it here; its README says how to update it.
 - Keep `Api` attributes that aren't for the page private (`_window`): pywebview walks every public one, and walking the window hangs the start on Windows.
+- When a Mac's graphics chip fails (`Splitter.split`), the track gets one fresh try, then the session moves to the processor.
+- `splitter.log` (next to `settings.json`) holds versions, drops and full errors. Ask for it with every bug report; it has file names in it, so never paste one in public.
 - Progress comes from hooking tqdm's `update` (`_hook_progress`): pass 1 is 0 to 60%, pass 2 60 to 97%, saving the rest.
 
 ## Rules

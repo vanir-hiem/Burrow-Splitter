@@ -1,5 +1,10 @@
 # Changelog
 
+## New in 0.5.0: Make it yours
+- **Settings** (top right, it was called Look): the skin, the outline, its wave animation and colour, and the magnetic pull.
+- **The outline and its wave are separate now.** Turn off Wave animation to keep a still outline.
+- **A new install opens in Glass.** Already have it? Your look stays as it is.
+
 ## New in 0.4.0: Updates inside the app
 - **Updates install from inside the app on Windows.** It looks for a new version when it opens. Press **Update** at the bottom: it downloads, is checked against its published SHA-256, installs, and the window opens again. The old installer is deleted. This is the last version you need to download yourself.
 - It won't update in the middle of a split. On Mac, and when you run it from the folder, the button opens the download page.

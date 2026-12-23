@@ -135,6 +135,7 @@ select.bu-field option{background:var(--bu-float);color:var(--bu-ink)}
 #bu-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:9000;overflow:visible;display:none}
 #bu-ring path{fill:none;stroke:var(--bu-wave);stroke-linecap:round;stroke-linejoin:round}
 #bu-ring .r0{stroke-width:1.2;opacity:.45}#bu-ring .r1{stroke-width:1.6;opacity:.55}#bu-ring .r2{stroke-width:2.4}#bu-ring .r3{stroke:#fff;stroke-width:1.6}
+.bu-ink #bu-ring :is(.r0,.r1){opacity:.8}.bu-ink #bu-ring .r2{stroke-width:3} /* a black outline: dark line, white tip */
 .bu-pull{transition:transform .45s cubic-bezier(.2,.9,.25,1.25)}
 .bu-pull.bu-near{transition:transform .12s ease-out}
 /* put on a page when it is shown: it rises in with a small bounce */

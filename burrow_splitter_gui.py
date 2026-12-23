@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 SETTINGS = Path(os.environ.get("BURROW_SPLITTER_HOME") or HERE) / "settings.json"  # see BURROW_SPLITTER_HOME in burrow_splitter.py
 SKINS = ("classic", "dark", "sunrise", "lilac", "dusk", "midnight", "glass", "paper", "notebook")  # the names in ui/burrow-ui/burrow-ui.js
 WAVE_COLORS = ("#3ef0ff", "#ff4fd8", "#ffb347", "#7dff6a", "#000000")  # the names are in ui/app.js
-LOOK = {"look": SKINS, "wave": (True, False), "magnetic": (True, False), "waveColor": WAVE_COLORS}  # each look setting and what it may be
+LOOK = {"look": SKINS, "wave": (True, False), "ripple": (True, False), "magnetic": (True, False), "waveColor": WAVE_COLORS}  # each look setting and what it may be
 VERSION = (HERE / "VERSION").read_text().strip()
 UPDATES = SETTINGS.parent / "updates"
 CAN_INSTALL = sys.platform == "win32" and bool(os.environ.get("BURROW_SPLITTER_HOME"))  # the installed Windows app; anywhere else, open the download page
@@ -27,6 +27,8 @@ DEFAULTS = {"output": str(Path.home() / "Music" / "Burrow Splitter"), "stems": c
 
 
 def load_settings():
+    if not SETTINGS.exists():
+        return {**DEFAULTS, "look": "glass"}  # a fresh install; anyone who already has settings keeps their look
     try:
         saved = json.loads(SETTINGS.read_text())
         if saved.get("look") == "clear":  # 0.2.0 had two kinds of glass

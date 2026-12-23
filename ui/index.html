@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bu-skin="classic">
+<html lang="en" data-bu-skin="glass">
 <head>
 <meta charset="utf-8">
 <title>Burrow Splitter</title>
@@ -15,7 +15,7 @@
       <small class="bu-quiet">Stems for your sets. Runs on this computer, nothing is uploaded.</small>
     </div>
     <span class="bu-chip" id="device">Checking...</span>
-    <button class="bu-btn2" id="look">Look</button>
+    <button class="bu-btn2" id="look">Settings</button>
   </header>
 
   <section class="bu-card drop" id="drop">
@@ -53,11 +53,12 @@
 </div>
 
 <dialog class="bu-pop" id="lookpop" aria-labelledby="lookh">
-  <h2 class="bu-title" id="lookh">Look</h2>
+  <h2 class="bu-title" id="lookh">Settings</h2>
   <label>Skin <select class="bu-field" id="skin"></select></label>
-  <label>Wave outline <input type="checkbox" role="switch" class="bu-switch" id="wave"></label>
-  <label>Magnetic feel <input type="checkbox" role="switch" class="bu-switch" id="magnetic"></label>
-  <div class="line">Wave colour <span id="colours" role="group" aria-label="Wave colour"></span></div>
+  <label>Outline on what you point at <input type="checkbox" role="switch" class="bu-switch" id="wave"></label>
+  <label>Wave animation <input type="checkbox" role="switch" class="bu-switch" id="ripple"></label>
+  <label>Magnetic pull <input type="checkbox" role="switch" class="bu-switch" id="magnetic"></label>
+  <div class="line">Outline colour <span id="colours" role="group" aria-label="Outline colour"></span></div>
   <form method="dialog"><button class="bu-btn">Done</button></form>
 </dialog>
 <script src="burrow-ui/burrow-ui.js"></script>

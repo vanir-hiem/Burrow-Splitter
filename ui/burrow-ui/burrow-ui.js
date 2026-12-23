@@ -4,7 +4,8 @@
   const SKINS = { classic: 'Burrow Classic', dark: 'Dark', sunrise: 'Sunrise', lilac: 'Lilac', dusk: 'Dusk', midnight: 'Midnight', glass: 'Glass', paper: 'Paper', notebook: 'Notebook' };
   const PARTS = ['.bu-card', '.bu-btn', '.bu-btn2', '.bu-tab', '.bu-chip'].map((s) => s + ':not(:disabled)').join();
   const STILL = '[data-bu-still],dialog,[popover]'; // the browser draws pop-ups above everything, so the ring would be hidden under them
-  const opt = { wave: true, magnetic: true, colour: '#3ef0ff', calm: false, 
+  const opt = { wave: true, ripple: true, magnetic: true, // wave: the outline; ripple: whether it moves
+    colour: '#3ef0ff', calm: false, 
     parts: PARTS, pull: null, card: '.bu-card' }; // an app with its own class names: what the wave goes round, what leans (parts, if not given), and which are cards
   let started = false, sync = () => {};
 
@@ -74,7 +75,7 @@
       if (!target || !opt.wave || !target.isConnected || !target.offsetParent) { ring.style.display = 'none'; return; }
       const b = target.getBoundingClientRect(), r = Math.max(1, Math.min(parseFloat(getComputedStyle(target).borderTopLeftRadius) || 8, b.height / 2, b.width / 2));
       Object.assign(ring.style, { display: 'block', left: b.left - pad + 'px', top: b.top - pad + 'px', width: b.width + 2 * pad + 'px', height: b.height + 2 * pad + 'px' });
-      const p = perim(b.width, b.height, r), t = (now - t0) / 1000, calm = still(), head = (t * Math.max(240, p.P / 1.7)) % p.P;
+      const p = perim(b.width, b.height, r), t = (now - t0) / 1000, calm = still() || !opt.ripple, head = (t * Math.max(240, p.P / 1.7)) % p.P;
       const line = (from, len) => {
         let d = '';
         for (let s = from; s <= from + len; s += 2.2) {
@@ -84,7 +85,7 @@
         return d;
       };
       const tail = (part) => calm ? '' : line(head - p.P * part, p.P * part);
-      [line(0, p.P) + 'Z', tail(.38), tail(.16), tail(16 / p.P)].forEach((d, i) => paths[i].setAttribute('d', d));
+      [line(0, p.P) + 'Z', tail(.38), calm ? line(0, p.P) + 'Z' : tail(.16), tail(16 / p.P)].forEach((d, i) => paths[i].setAttribute('d', d));
       raf = requestAnimationFrame(frame); // also when calm, so the outline follows scrolling
     }
     const aim = (el) => { target = el && !el.closest(STILL) ? el : null; if (!raf) raf = requestAnimationFrame(frame); };
@@ -94,7 +95,7 @@
     document.addEventListener('focusout', () => { if (target && !target.matches(':hover')) aim(null); });
 
     sync = () => {
-      html.classList.toggle('bu-waves', opt.wave); html.classList.toggle('bu-calm', opt.calm);
+      html.classList.toggle('bu-waves', opt.wave); html.classList.toggle('bu-calm', opt.calm); html.classList.toggle('bu-ink', opt.colour === '#000000');
       html.style.setProperty('--bu-wave', opt.colour);
       queue(); if (!raf) raf = requestAnimationFrame(frame);
     };

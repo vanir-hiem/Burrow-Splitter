@@ -42,5 +42,25 @@ class Look(unittest.TestCase):
         self.assertNotEqual(s["output"], "Y")
 
 
+class Update(unittest.TestCase):
+    def test_never_in_the_middle_of_a_split_and_a_failure_says_why(self):
+        with mock.patch.object(gui.core, "device_name", lambda: "CPU"), mock.patch.object(gui, "CAN_INSTALL", True), \
+                mock.patch.object(gui.updates, "check", lambda v: {"version": "9.0.0"}), mock.patch.object(gui.updates, "install") as install:
+            api = gui.Api()
+            api._window = mock.MagicMock()
+            api.check_update()
+            api.running = True
+            api.install_update()
+            install.assert_not_called()
+            api.running = False
+            install.side_effect = RuntimeError("No match.")
+            api.install_update()
+            self.assertEqual((api.update["msg"], api.update["busy"]), ("No match.", False))
+            api._window.destroy.assert_not_called()
+            install.side_effect = None
+            api.install_update()
+            api._window.destroy.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(SPECPATH).parent
-APP = [(str(ROOT / f), "app") for f in ("burrow_splitter.py", "burrow_splitter_gui.py", "requirements.txt", "VERSION")]
+APP = [(str(ROOT / f), "app") for f in ("burrow_splitter.py", "burrow_splitter_gui.py", "updates.py", "requirements.txt", "VERSION")]
 APP += [(str(ROOT / "ui"), "app/ui")]
 
 a = Analysis([str(ROOT / "launcher" / "burrow_launcher.py")], pathex=[str(ROOT / "launcher")], datas=APP, excludes=["numpy", "torch", "webview"])

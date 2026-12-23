@@ -6,18 +6,23 @@ import sys
 import threading
 import time
 import traceback
+import webbrowser
 from pathlib import Path
 
 import webview
 from webview.dom import DOMEventHandler
 
 import burrow_splitter as core
+import updates
 
 HERE = Path(__file__).resolve().parent
 SETTINGS = Path(os.environ.get("BURROW_SPLITTER_HOME") or HERE) / "settings.json"  # see BURROW_SPLITTER_HOME in burrow_splitter.py
 SKINS = ("classic", "dark", "sunrise", "lilac", "dusk", "midnight", "glass", "paper", "notebook")  # the names in ui/burrow-ui/burrow-ui.js
 WAVE_COLORS = ("#3ef0ff", "#ff4fd8", "#ffb347", "#7dff6a", "#000000")  # the names are in ui/app.js
 LOOK = {"look": SKINS, "wave": (True, False), "magnetic": (True, False), "waveColor": WAVE_COLORS}  # each look setting and what it may be
+VERSION = (HERE / "VERSION").read_text().strip()
+UPDATES = SETTINGS.parent / "updates"
+CAN_INSTALL = sys.platform == "win32" and bool(os.environ.get("BURROW_SPLITTER_HOME"))  # the installed Windows app; anywhere else, open the download page
 DEFAULTS = {"output": str(Path.home() / "Music" / "Burrow Splitter"), "stems": core.STEMS, **{k: allowed[0] for k, allowed in LOOK.items()}}
 
 
@@ -50,6 +55,8 @@ class Api:
         self.stop_flag = False
         self.splitter = None
         self.device = "..."
+        self.update = {"version": VERSION, "latest": None, "busy": False, "msg": "", "install": CAN_INSTALL}
+        self._release = None
         self._next = 1
         self._lock = threading.Lock()
         threading.Thread(target=self._detect_device, daemon=True).start()
@@ -69,6 +76,7 @@ class Api:
             "settings": self.settings,
             "device": self.device,
             "stemNames": core.STEMS,
+            "update": self.update,
         }
 
     def _push(self):
@@ -159,7 +167,7 @@ class Api:
                 open_path(q["out"])
 
     def start(self):
-        if self.running:
+        if self.running or self.update["busy"]:
             return
         self.running, self.stop_flag = True, False
         self._push()
@@ -167,6 +175,37 @@ class Api:
 
     def stop(self):
         self.stop_flag = True
+        self._push()
+
+    # ---- updates --------------------------------------------------------
+    def check_update(self):
+        if self.update["busy"]:
+            return
+        self._tell(busy=True, msg="Checking...")
+        try:
+            self._release = updates.check(VERSION)
+            v = self._release and self._release["version"]
+            self._tell(busy=False, latest=v, msg=f"Version {v} is out." if v else "You have the newest version.")
+        except Exception:  # offline, or GitHub is busy
+            self._tell(busy=False, msg="Couldn't reach GitHub. Try again later.")
+
+    def install_update(self):
+        if not CAN_INSTALL:
+            return webbrowser.open(updates.PAGE)
+        if self.update["busy"] or not self._release:
+            return
+        if self.running:
+            return self._tell(msg="Wait for the split to finish, or stop it, then update.")
+        self._tell(busy=True, msg="Downloading...")
+        try:
+            updates.install(self._release, UPDATES, lambda m: m != self.update["msg"] and self._tell(msg=m))
+        except Exception as e:
+            return self._tell(busy=False, msg=str(e) if type(e) is RuntimeError else "The update stopped. Check your internet connection and try again.")
+        self._tell(msg="Installing. Burrow Splitter opens again by itself.")
+        self._window.destroy()  # the installer waits until this program has let go of its files
+
+    def _tell(self, **change):
+        self.update.update(change)
         self._push()
 
     # ---- worker --------------------------------------------------------
@@ -212,6 +251,8 @@ def bind(window, api):
     window.dom.document.events.dragover += DOMEventHandler(lambda e: None, True, True)
     window.dom.document.events.drop += DOMEventHandler(lambda e: on_drop(api, e), True, True)
     api._push()
+    updates.tidy(UPDATES)
+    api.check_update()
 
 
 def main():

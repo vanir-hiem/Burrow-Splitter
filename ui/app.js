@@ -24,6 +24,14 @@ window.ui = {
     for (const b of $("colours").children) b.setAttribute("aria-pressed", String(b.dataset.c === waveColor));
     BurrowUI.set({ wave, magnetic, colour: waveColor });
 
+    const up = state.update;
+    $("version").textContent = `Version ${up.version}.`;
+    $("upmsg").textContent = up.msg;
+    $("update").hidden = !up.latest;
+    $("upcheck").hidden = !!up.latest;
+    $("update").textContent = up.install ? `Update to ${up.latest}` : `Get ${up.latest}`;
+    $("update").disabled = $("upcheck").disabled = up.busy;
+
     const dev = $("device");
     const gpu = state.device.includes("GPU");
     dev.classList.toggle("bu-ok", gpu);
@@ -56,7 +64,7 @@ window.ui = {
     go.classList.toggle("bu-btn", !state.running);
     go.classList.toggle("bu-btn2", state.running);
     go.textContent = state.running ? "Stop after this track" : left ? `Split ${left} track${left > 1 ? "s" : ""}` : "Split";
-    go.disabled = !state.running && !left;
+    go.disabled = up.busy || (!state.running && !left);
   },
 };
 
@@ -75,6 +83,10 @@ document.addEventListener("click", (e) => {
   if (!b || b.disabled || !window.pywebview) return;
   if (b.id === "look") {
     $("lookpop").showModal();
+  } else if (b.id === "update") {
+    pywebview.api.install_update();
+  } else if (b.id === "upcheck") {
+    pywebview.api.check_update();
   } else if (b.dataset.c) {
     pywebview.api.set_look({ waveColor: b.dataset.c });
   } else if (b.dataset.s) {

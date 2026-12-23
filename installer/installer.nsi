@@ -30,7 +30,16 @@ SetCompressor /SOLID lzma
 Section "Install"
   nsExec::Exec 'taskkill /IM "${EXE}" /F'
   Sleep 500
+  ; The window runs in Python, not in ${EXE}: when it updates itself it may need a few seconds to close and let go of these files.
+  StrCpy $0 0
+  again:
   RMDir /r "$INSTDIR\_internal"
+  IfFileExists "$INSTDIR\_internal\*.*" 0 gone
+  IntOp $0 $0 + 1
+  IntCmp $0 40 gone
+  Sleep 500
+  Goto again
+  gone:
   SetOutPath "$INSTDIR"
   File /r "..\dist\Burrow Splitter\*.*"
   File "..\launcher\icon.ico"
@@ -47,6 +56,9 @@ Section "Install"
   WriteRegStr HKCU "${UNINSTKEY}" "UninstallString" '"$INSTDIR\Uninstall Burrow Splitter.exe"'
   WriteRegDWORD HKCU "${UNINSTKEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINSTKEY}" "NoRepair" 1
+  ; Silent installs come from the app's own updater: open it again when done.
+  IfSilent 0 +2
+  Exec '"$INSTDIR\${EXE}"'
 SectionEnd
 
 Section "Uninstall"

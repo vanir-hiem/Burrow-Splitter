@@ -1,5 +1,6 @@
 /* Burrow Splitter: this window's layout. Colours, skins, buttons, cards and movement come from burrow-ui/ (don't edit that copy). */
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{font-size:14px;line-height:1.5;user-select:none;cursor:default}
 .app{height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:20px 22px}

@@ -1,5 +1,9 @@
 # Changelog
 
+## New in 0.4.0: Updates inside the app
+- **Updates install from inside the app on Windows.** It looks for a new version when it opens. Press **Update** at the bottom: it downloads, is checked against its published SHA-256, installs, and the window opens again. The old installer is deleted. This is the last version you need to download yourself.
+- It won't update in the middle of a split. On Mac, and when you run it from the folder, the button opens the download page.
+
 ## New in 0.3.0: One look for everything
 - **The shared Burrow look.** Colours, buttons, cards and movement now come from [burrow-ui](https://github.com/vanir-hiem/burrow-ui), the same as the other Burrow apps. Press **Look** at the top right to choose from nine skins: Burrow Classic, Dark, Sunrise, Lilac, Dusk, Midnight, Glass, Paper and Notebook. The old Clear look is now Glass.
 - **A wave outline and a magnetic feel.** A living outline follows whatever you point at, and buttons lean toward the pointer a little. Both have a switch under Look, where you can also pick the wave's colour. If your computer asks for less motion, everything stays still.

@@ -21,6 +21,11 @@ Download the installer from the [latest release](https://github.com/vanir-hiem/B
 The first time you open it, it downloads what it needs (about 3 GB, 5 to 15 minutes) and shows its progress; after that it opens straight away.
 It uses your NVIDIA card on Windows if you have one, and the Apple Silicon GPU on Mac.
 
+### Updates
+
+The app asks GitHub for a newer version when it opens. On Windows, press **Update** at the bottom of the window and it installs and opens again.
+On a Mac, the button opens the download page. Nothing installs unless you press it.
+
 ## Run from the folder (for tinkerers)
 
 1. Download the source (`git clone`, or **Source code (zip)** on the release page).

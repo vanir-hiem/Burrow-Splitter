@@ -8,7 +8,7 @@ details (names, paths with real usernames, hostnames, track libraries).
 - Setup: `setup_mac.command` / `setup_windows.bat` (uv makes `.venv` with Python 3.12, `--torch-backend auto` picks CUDA when present).
   By hand: `uv venv --python 3.12 .venv && uv pip install --python .venv -r requirements.txt`.
 - Window: `.venv/bin/python burrow_splitter_gui.py`. Command line: `python burrow_splitter.py <input> -o <output> [--stems Vocals,Drums] [--redo]`.
-- `python -m unittest discover tests` covers the look settings only. Check any other change by splitting a short clip with the command line, then opening the window and splitting from there.
+- `python -m unittest discover tests` covers the look settings and updates only. Check any other change by splitting a short clip with the command line, then opening the window and splitting from there.
 - Headless Linux: the window needs `pywebview[qt]` and runs under `xvfb-run`. The page alone can be previewed by opening `ui/index.html` and calling `ui.render(state)` with a sample state.
 
 ## Where things go
@@ -18,6 +18,7 @@ details (names, paths with real usernames, hostnames, track libraries).
 - `burrow_splitter_gui.py`: pywebview window. `Api` owns the queue and settings (`settings.json`, gitignored) and pushes
   the whole state to the page with `ui.render(state)`. Splitting runs on one background thread. File drops are read in
   Python (`pywebviewFullPath`), not in the page.
+- `updates.py`: looks for and installs new versions (standard library only). Any new `.py` file the window needs also goes in `launcher/burrow_splitter.spec`.
 - `ui/`: the page (plain HTML, CSS, JS). Calls Python through `pywebview.api.<method>`. `style.css` is layout only.
 - `ui/burrow-ui/`: an unchanged copy of the shared look, [burrow-ui](https://github.com/vanir-hiem/burrow-ui). Never edit it here; its README says how to update it.
 - Keep `Api` attributes that aren't for the page private (`_window`): pywebview walks every public one, and walking the window hangs the start on Windows.

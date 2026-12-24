@@ -16,7 +16,7 @@ footer .bu-end{flex:none}
 .tagline{display:block;padding:10px 6px 0}#empty{margin:0;padding:10px 6px}
 /* a song: mark, name, BPM and key, buttons. The last two are as wide in every row, so they line up */
 .item{grid-template-columns:auto minmax(0,1fr) auto auto}
-.item>.bu-acts{grid-column:4;flex-wrap:nowrap;justify-content:flex-end;min-width:286px}
+.item>.bu-acts{grid-column:4;display:flex;flex-wrap:nowrap;justify-content:flex-end;min-width:286px}
 .bu-meter{margin-top:4px}
 /* BPM and key: a button that opens the pop-up to correct them */
 .tempo{grid-column:3;display:grid;grid-template-columns:52px 86px;height:auto;padding:4px 10px;color:var(--bu-ink);line-height:1.25;text-align:left}

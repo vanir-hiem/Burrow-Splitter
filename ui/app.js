@@ -171,6 +171,7 @@ document.addEventListener("click", (e) => {
   if (!b || b.disabled || !window.pywebview) return;
   if (b.id === "look") {
     $("lookpop").showModal();
+    document.querySelector("#skin :checked").focus(); // the pop-up starts on the first look, not on the one that is on
   } else if (b.id === "update") {
     pywebview.api.install_update();
   } else if (b.id === "upcheck") {

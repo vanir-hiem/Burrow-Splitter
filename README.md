@@ -39,14 +39,27 @@ On a Mac, the button opens the download page. Nothing installs unless you press 
 1. Open Burrow Splitter (from the installer, or `run_mac.command` / `run_windows.bat`).
 2. Drag tracks or whole folders onto it (or use **Add tracks** / **Add a folder**).
 3. Pick which stems you want, and where they go (default: `Music/Burrow Splitter`).
-4. Press **Split**. Each track gets its own folder: `<Track name>/<Track name> - Vocals.wav` and so on.
+4. Check the BPM and key it found, and click them if they need correcting.
+5. Press **Split**. Each track gets its own folder: `<Track name>/<Track name> - Vocals.wav` and so on.
 
-**Look** at the top right changes the skin and the movement. On a Mac the skins need macOS 14.5 or newer.
+**Settings** at the top right changes the skin, the movement, and how BPM and key are found and shown. On a Mac the skins need macOS 14.5 or newer.
 
 Tracks that already have stems show as "Already split" and are skipped. Use **Redo** to split one again.
 The first split downloads the models (about 700 MB) into `models`.
 
 Command line, if you prefer: `python burrow_splitter.py <input folder> -o <output folder> [--stems Vocals,Drums] [--redo]`
+
+## BPM and key
+
+Each song you add gets a BPM and a key, found on your own computer from 90 seconds in the middle of the song. **Check key** means it isn't sure: listen before you trust it.
+They are saved as tags inside the stem files (your own songs are never changed). A key marked "Check key" is saved once you confirm it. Not every DJ program reads tags from WAV files.
+The command line doesn't find BPM and key.
+
+## MIDI
+
+Under **Stems**, choose which stems should also become MIDI: Bass, Piano, Guitar or Vocals. Each gets its own file next to the stem, `<Track name> - Bass.mid`, with the song's BPM inside. The notes keep the timing they were played with.
+On a finished song, **MIDI** shows the notes, plays them, and lets you keep fewer or more of them. It also makes MIDI from stems you already have, without splitting again.
+Expect some wrong notes, most of all from Guitar and Piano, where stems bleed into each other. Drums aren't supported.
 
 ## Using the stems
 
@@ -63,4 +76,5 @@ Command line, if you prefer: `python burrow_splitter.py <input folder> -o <outpu
 
 ## License
 
-MIT for this code. The models are downloaded on first run and keep their own licenses: [Demucs](https://github.com/facebookresearch/demucs) (MIT) and the BS-RoFormer vocal model via [python-audio-separator](https://github.com/nomadkaraoke/python-audio-separator).
+`basic_pitch/` holds the note-finding model from [Basic Pitch](https://github.com/spotify/basic-pitch) by Spotify (Apache 2.0, license and notice are in the folder).
+MIT for this code. The models are downloaded on first run and keep their own licenses: [Demucs](https://github.com/facebookresearch/demucs) (MIT), [Beat This](https://github.com/CPJKU/beat_this) for the BPM (MIT) and the BS-RoFormer vocal model via [python-audio-separator](https://github.com/nomadkaraoke/python-audio-separator).

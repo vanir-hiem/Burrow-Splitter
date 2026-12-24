@@ -6,6 +6,7 @@ stems/
 __pycache__/
 .DS_Store
 settings.json
+splitter.log*
 dist/
 build/
 *.spec.bak

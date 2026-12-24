@@ -26,20 +26,24 @@
       <button class="bu-btn2" onclick="pywebview.api.pick_files()">Add tracks</button>
       <button class="bu-btn2" onclick="pywebview.api.pick_folder()">Add a folder</button>
     </div>
+    <small id="note" role="status"></small>
   </section>
 
   <section class="bu-card opts">
     <div class="ph"><h2 class="bu-title">Stems</h2><small class="bu-quiet">pick what to save</small></div>
     <div class="pills" id="stems"></div>
+    <div class="ph midi"><h3 class="bu-title">MIDI</h3><small class="bu-quiet">also save the notes from</small><div class="pills" id="midistems"></div></div>
     <div class="out">
       <div class="outl"><small class="bu-quiet">Stems go to</small><b id="outpath">...</b></div>
       <button class="bu-btn2 s" onclick="pywebview.api.pick_output()">Change</button>
       <button class="bu-btn2 s" onclick="pywebview.api.open_output()">Open</button>
     </div>
+    <small class="bu-quiet tagline">BPM and key are saved inside the stem files. Your own songs are never changed.</small>
   </section>
 
   <section class="bu-card queue">
     <div class="ph"><h2 class="bu-title">Queue</h2><small class="bu-quiet" id="qsum">Nothing yet</small>
+      <label class="sort" id="sortby">Sort by <select class="bu-field" id="sort"><option value="">Order added</option><option value="bpm">BPM</option><option value="key">Key</option></select></label>
       <button class="bu-btn2 s" id="clear" onclick="pywebview.api.clear_done()">Clear finished</button></div>
     <div class="list" id="list"></div>
   </section>
@@ -55,13 +59,37 @@
 <dialog class="bu-pop" id="lookpop" aria-labelledby="lookh">
   <h2 class="bu-title" id="lookh">Settings</h2>
   <label>Skin <select class="bu-field" id="skin"></select></label>
+  <label>Find BPM and key when I add songs <input type="checkbox" role="switch" class="bu-switch" id="listen"></label>
+  <label>Show the key as <select class="bu-field" id="keys"><option value="both">8A, A minor</option><option value="camelot">8A</option><option value="name">A minor</option></select></label>
   <label>Outline on what you point at <input type="checkbox" role="switch" class="bu-switch" id="wave"></label>
   <label>Wave animation <input type="checkbox" role="switch" class="bu-switch" id="ripple"></label>
   <label>Magnetic pull <input type="checkbox" role="switch" class="bu-switch" id="magnetic"></label>
   <div class="line">Outline colour <span id="colours" role="group" aria-label="Outline colour"></span></div>
   <form method="dialog"><button class="bu-btn">Done</button></form>
 </dialog>
+<dialog class="bu-pop" id="edit" aria-labelledby="edith">
+  <h2 class="bu-title" id="edith">BPM and key</h2>
+  <small class="bu-quiet" id="esong"></small>
+  <label>BPM <input class="bu-field" id="ebpm" type="number" min="40" max="260" step="0.1"></label>
+  <div class="quick"><button class="bu-btn2 s" data-e="half">Half</button><button class="bu-btn2 s" data-e="double">Double</button><button class="bu-btn2 s" data-e="tap">Tap the beat</button></div>
+  <label>Key <select class="bu-field" id="ekey"></select></label>
+  <small class="bu-quiet" id="efound"></small>
+  <div class="ends"><button class="bu-btn2" data-e="found">Use what it found</button><button class="bu-btn2" data-e="cancel">Cancel</button><button class="bu-btn" data-e="save">Save</button></div>
+</dialog>
+<dialog class="bu-pop" id="midi" aria-labelledby="midih">
+  <h2 class="bu-title" id="midih">MIDI</h2>
+  <small class="bu-quiet" id="msong"></small>
+  <div class="pills" id="mtabs" role="group" aria-label="Stem"></div>
+  <div id="roll" tabindex="0" role="group" aria-label="Notes"></div>
+  <div class="mrow" id="mtools">
+    <button class="bu-btn2 s" id="mplay">Play the notes</button>
+    <span class="lvl" role="group" aria-label="How many notes to keep">Notes <button class="bu-chip" data-l="0">Fewer</button><button class="bu-chip" data-l="1">Normal</button><button class="bu-chip" data-l="2">More</button></span>
+  </div>
+  <small class="bu-quiet" id="mfile" role="status"></small>
+  <div class="ends"><button class="bu-btn2" id="mopen">Open folder</button><button class="bu-btn" id="mdone">Done</button></div>
+</dialog>
 <script src="burrow-ui/burrow-ui.js"></script>
 <script src="app.js"></script>
+<script src="midi.js"></script>
 </body>
 </html>

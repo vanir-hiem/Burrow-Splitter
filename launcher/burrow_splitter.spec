@@ -4,8 +4,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(SPECPATH).parent
-APP = [(str(ROOT / f), "app") for f in ("burrow_splitter.py", "burrow_splitter_gui.py", "updates.py", "requirements.txt", "VERSION")]
-APP += [(str(ROOT / "ui"), "app/ui")]
+APP = [(str(ROOT / f), "app") for f in ("burrow_splitter.py", "burrow_splitter_gui.py", "song_info.py", "stem_notes.py", "updates.py", "requirements.txt", "VERSION")]
+APP += [(str(ROOT / "ui"), "app/ui"), (str(ROOT / "basic_pitch"), "app/basic_pitch")]
 
 a = Analysis([str(ROOT / "launcher" / "burrow_launcher.py")], pathex=[str(ROOT / "launcher")], datas=APP, excludes=["numpy", "torch", "webview"])
 pyz = PYZ(a.pure)

@@ -20,8 +20,11 @@ class Look(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.file = Path(tmp.name) / "settings.json"
-        for p in (mock.patch.object(gui, "SETTINGS", self.file), mock.patch.object(gui.core, "device_name", lambda: "CPU")):
+        self.home = Path(tmp.name)
+        self.file = self.home / "settings.json"
+        for p in (mock.patch.object(gui, "SETTINGS", self.file), mock.patch.object(gui, "LOG", self.home / "splitter.log"),
+                  mock.patch.object(gui, "UPDATES", self.home / "updates"), mock.patch.object(gui.core, "MODEL_DIR", self.home / "models"),
+                  mock.patch.object(gui.core, "device_name", lambda: "CPU")):
             p.start()
             self.addCleanup(p.stop)
 
@@ -34,6 +37,27 @@ class Look(unittest.TestCase):
     def test_a_fresh_install_opens_in_burrow_without_the_pull(self):
         s = gui.load_settings()
         self.assertEqual((s["look"], s["magnetic"], s["calm"], s["waveColor"]), ("burrow", False, False, ""))
+
+    def start(self):
+        """Opens the app as main() does, without a window. Gives the look and the pull it opened with."""
+        with mock.patch.object(gui, "webview") as webview, mock.patch.object(gui, "start_log", lambda: gui.LOG.touch()):
+            gui.main()
+        s = webview.create_window.call_args.kwargs["js_api"].settings
+        return s["look"], s["magnetic"]
+
+    def test_a_fresh_install_is_still_in_burrow_the_second_time(self):
+        self.assertEqual([self.start(), self.start()], [("burrow", False)] * 2)
+
+    def test_an_older_install_that_never_saved_settings_keeps_glass_and_the_pull(self):
+        for left in ("splitter.log", "models", "updates"):  # 0.5.1 and later log; the first split leaves models; an update from inside the app leaves its installer
+            with self.subTest(left):
+                self.file.unlink(missing_ok=True)
+                (self.home / "splitter.log").unlink(missing_ok=True)
+                sign = self.home / left
+                sign.touch() if left.endswith(".log") else sign.mkdir()
+                self.assertEqual(self.start(), ("glass", True))
+                sign.unlink() if left.endswith(".log") else sign.rmdir()
+                self.assertEqual(self.start(), ("glass", True))
 
     def test_settings_from_the_version_before_come_back_unchanged(self):
         saved = {"output": "X", "stems": ["Vocals"], "midi": ["Bass"], "look": "sunrise", "wave": False, "ripple": True,

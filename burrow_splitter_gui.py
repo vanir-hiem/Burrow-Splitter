@@ -36,7 +36,10 @@ DEFAULTS = {"output": str(Path.home() / "Music" / "Burrow Splitter"), "stems": c
 
 def load_settings():
     if not SETTINGS.exists():
-        return {**DEFAULTS, "look": "burrow", "magnetic": False}  # a fresh install; anyone who already has settings keeps their look
+        # versions before 0.7.0 only saved settings when one was changed, so look for what else they leave behind: those people had Glass
+        if any(p.exists() for p in (LOG, core.MODEL_DIR, UPDATES)):
+            return {**DEFAULTS, "look": "glass"}
+        return {**DEFAULTS, "look": "burrow", "magnetic": False}  # a fresh install
     try:
         saved = json.loads(SETTINGS.read_text())
         if saved.get("look") == "clear":  # 0.2.0 had two kinds of glass
@@ -44,6 +47,14 @@ def load_settings():
         return {**DEFAULTS, **saved}
     except Exception:
         return dict(DEFAULTS)
+
+
+def first_start():
+    """Saves the settings right away, before the log is there: at the next start it would look like an older install."""
+    if not SETTINGS.exists():
+        settings = load_settings()
+        SETTINGS.parent.mkdir(parents=True, exist_ok=True)
+        SETTINGS.write_text(json.dumps(settings, indent=2))
 
 
 def open_path(p):
@@ -444,6 +455,7 @@ def start_log():
 
 
 def main():
+    first_start()
     start_log()
     api = Api()
     window = webview.create_window(

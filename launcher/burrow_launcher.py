@@ -37,8 +37,8 @@ def run_window() -> int:
     root.geometry("580x290")
     root.resizable(False, False)
     tk.Label(root, text="Setting up Burrow Splitter", bg=BG, fg=INK, font=(READ, 17)).pack(anchor="w", padx=24, pady=(22, 2))
-    tk.Label(root, text="This happens once. It downloads about 3 GB, so it can take 5 to 15 minutes.\nYou can leave this window open and do something else.",
-             bg=BG, fg=MUTED, font=(FONT, 9), justify="left", wraplength=532).pack(anchor="w", padx=24)
+    tk.Label(root, text="This happens once. It downloads about 3 GB, so it can take 5 to 15 minutes.", bg=BG, fg=INK, font=(FONT, 9)).pack(anchor="w", padx=24)
+    tk.Label(root, text="You can leave this window open and do something else.", bg=BG, fg=MUTED, font=(FONT, 9)).pack(anchor="w", padx=24)
     style = ttk.Style(root)
     style.theme_use("clam")
     style.configure("Burrow.Horizontal.TProgressbar", troughcolor=SEL, background=ACCENT, bordercolor=SEL, lightcolor=ACCENT, darkcolor=ACCENT)

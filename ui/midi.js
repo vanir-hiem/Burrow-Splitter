@@ -31,9 +31,14 @@ async function showStem(stem, level) {
   draw();
 }
 
-function tabs() {
-  const have = songOf()?.midi ?? [];
-  $("mtabs").innerHTML = MIDI.map((s) => `<button class="bu-tab" data-t="${s}" aria-current="${s === M.stem}" title="${have.includes(s) ? "Has a MIDI file" : "No MIDI file yet"}"><i class="bu-state" data-s="${have.includes(s) ? "ok" : "off"}"></i> ${s}</button>`).join("");
+$("mtabs").innerHTML = MIDI.map((s) => `<button class="bu-tab" data-t="${s}"><i class="bu-state"></i> ${s}</button>`).join("");
+function tabs() { // the buttons stay, or the one that was pressed would lose the focus
+  for (const b of document.querySelectorAll("[data-t]")) {
+    const has = !!songOf()?.midi.includes(b.dataset.t);
+    b.setAttribute("aria-current", String(b.dataset.t === M.stem));
+    b.title = has ? "Has a MIDI file" : "No MIDI file yet";
+    b.firstElementChild.dataset.s = has ? "ok" : "off";
+  }
 }
 
 function message(text, button) {
@@ -102,8 +107,10 @@ $("midi").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.t) showStem(b.dataset.t);
-  if (b.dataset.l) showStem(M.stem, Number(b.dataset.l));
-  if (b.id === "mmake") showStem(M.stem, 1);
+  // these two are out of sight while it listens, and drop the focus
+  const back = () => document.activeElement === document.body && (b.isConnected ? b : $("roll")).focus();
+  if (b.dataset.l) showStem(M.stem, Number(b.dataset.l)).then(back);
+  if (b.id === "mmake") showStem(M.stem, 1).then(back);
   if (b.id === "mplay") play();
   if (b.id === "mopen") pywebview.api.open_item(M.id);
   if (b.id === "mdone") $("midi").close();

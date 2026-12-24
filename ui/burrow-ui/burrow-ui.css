@@ -16,8 +16,9 @@
   --bu-hover:color-mix(in srgb,var(--bu-ink) 5%,transparent);
   --bu-accent:#e0a35a;--bu-main:#e0a35a;--bu-main-line:#e0a35a;--bu-on:#2a1a0e;
   --bu-ok:light-dark(#2f7a3c,#7fca8a);--bu-warn:light-dark(#8a5a00,#e6b85c);--bu-bad:light-dark(#a1342a,#ef8a7f); /* for marks, never for words */
-  /* the thread. An app puts the owner's own colour in --bu-here-set on <html>, and it wins in every look */
-  --bu-here-own:light-dark(#1f5f5b,#5fcbbd);--bu-here:var(--bu-here-set,var(--bu-here-own));
+  /* the thread. An app puts the owner's own colour in --bu-here-set on <html>, and it wins in every look.
+     The script puts a colour that would be hard to see here in --bu-here-fit and --bu-side-here-fit, deeper or lighter */
+  --bu-here-own:light-dark(#1f5f5b,#5fcbbd);--bu-here:var(--bu-here-fit,var(--bu-here-set,var(--bu-here-own)));
   --bu-r:6px;--bu-r-button:6px;--bu-r-field:6px;
   --bu-detail-w:330px; /* a page that needs a wider pane sets its own */
   --bu-font:"Atkinson Hyperlegible",Verdana,sans-serif;--bu-read:Literata,Georgia,serif;
@@ -26,7 +27,7 @@
   /* the side bar may have its own colours (Notebook does); otherwise it follows the page */
   --bu-side-ink:var(--bu-ink);--bu-side-muted:var(--bu-muted);--bu-side-sel:var(--bu-sel);--bu-side-well:var(--bu-well);--bu-side-line:var(--bu-line);--bu-side-float:var(--bu-float);
   --bu-side-accent:var(--bu-accent);--bu-side-main:var(--bu-main);--bu-side-main-line:var(--bu-main-line);--bu-side-on:var(--bu-on);
-  --bu-side-faint:var(--bu-faint);--bu-side-hover:var(--bu-hover);--bu-side-here:var(--bu-here);--bu-side-ok:var(--bu-ok);--bu-side-warn:var(--bu-warn);--bu-side-bad:var(--bu-bad);
+  --bu-side-faint:var(--bu-faint);--bu-side-hover:var(--bu-hover);--bu-side-here:var(--bu-side-here-fit,var(--bu-here));--bu-side-ok:var(--bu-ok);--bu-side-warn:var(--bu-warn);--bu-side-bad:var(--bu-bad);
 }
 
 /* ---- skins. Classic is the set above ---- */
@@ -83,7 +84,7 @@
   --bu-side-ink:#ffffff;--bu-side-muted:#c3cdec;--bu-side-sel:light-dark(#3852a4,#2b3869);--bu-side-well:light-dark(#1b2d66,#0e1324);--bu-side-line:light-dark(#3a54a6,#2b3869);
   --bu-side-accent:#ffd257;--bu-side-main:#ffd257;--bu-side-main-line:#ffd257;--bu-side-on:#22252d;
   /* this bar is dark on a light computer too */
-  --bu-side-float:var(--bu-side-well);--bu-side-faint:var(--bu-side-muted);--bu-side-hover:rgba(255,255,255,.05);--bu-side-here:var(--bu-here-set,#ffd257);--bu-side-ok:#7fca8a;--bu-side-warn:#e6b85c;--bu-side-bad:#f1938a;
+  --bu-side-float:var(--bu-side-well);--bu-side-faint:var(--bu-side-muted);--bu-side-hover:rgba(255,255,255,.05);--bu-side-here:var(--bu-side-here-fit,var(--bu-here-set,#ffd257));--bu-side-ok:#7fca8a;--bu-side-warn:#e6b85c;--bu-side-bad:#f1938a;
 }
 :root[data-bu-skin=glass]{
   --bu-page:rgba(14,12,22,.82);--bu-side:rgba(0,0,0,.22);--bu-card:#2a2531;--bu-well:rgba(0,0,0,.28);--bu-sel:rgba(255,255,255,.11);--bu-float:#2a2531;

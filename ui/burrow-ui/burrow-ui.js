@@ -27,6 +27,39 @@
   }
   function set(o) { take(o); sync(); return { ...opt }; }
 
+  // ---- the owner's thread colour, deeper or lighter only as far as it takes to be seen (3:1) on what the thread lies on ----
+  const lum = (c) => c.reduce((sum, v, i) => sum + [.2126, .7152, .0722][i] * ((v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), 0);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  const over = ([r, g, b, a = 1], under) => [r, g, b].map((v, i) => v * a + under[i] * (1 - a));
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  function seenOn(colour, grounds) { // mixed with white on dark grounds and black on light ones, which keeps the hue
+    const own = rgb(colour), end = lum(grounds[0]) < .18 ? 255 : 0;
+    for (let t = 0; t <= 255; t++) {
+      const c = own.map((v) => Math.round(v + (end - v) * t / 255));
+      if (grounds.every((g) => ratio(c, g) >= 3)) return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+    }
+    return colour; // nothing is seen on all of them: the owner's own is better than plain black or white
+  }
+  function fit() {
+    const html = document.documentElement, css = html.style;
+    const drop = () => ['--bu-here-fit', '--bu-side-here-fit'].forEach((n) => css.removeProperty(n));
+    let probe;
+    try {
+      const page = opt.colour && getComputedStyle(html).getPropertyValue('--bu-page'); // empty without the stylesheet
+      if (!page) return drop();
+      probe = document.createElement('i'); html.append(probe); // the browser works out var() and light-dark() for us
+      probe.style.setProperty('transition', 'none', 'important'); // or an app's transition on everything gives the colour before
+      const read = (name) => { probe.style.color = `var(--bu-${name})`; return getComputedStyle(probe).color.match(/[\d.]+/g).map(Number); };
+      // a page an app made transparent shows the app's own backdrop, and a gradient may name no #colour: the card stands for both
+      const own = page.includes('gradient') ? page.match(/#\w{6}/g)?.map(rgb) : [read('page')].filter((c) => c[3] !== 0);
+      const pages = (own?.length ? own : [read('card')]).map((c) => over(c, [255, 255, 255])); // see-through Glass at its worst
+      const on = (names, under) => names.map((n) => over(read(n), under));
+      css.setProperty('--bu-here-fit', seenOn(opt.colour, pages.flatMap((p) => [p, ...on(['card', 'float', 'well', 'sel'], p)])));
+      css.setProperty('--bu-side-here-fit', seenOn(opt.colour, pages.flatMap((p) => { const [bar] = on(['side'], p); return [bar, ...on(['side-sel'], bar)]; })));
+    } catch { drop(); } // whatever an app's css holds, the look still goes on
+    finally { probe?.remove(); }
+  }
+
   const stop = (el, id) => { const going = el.getAnimations().filter((a) => a.id === id); going.forEach((a) => a.cancel()); return going.length; };
   const CONTROLS = 'a[href],button,input,select,textarea,summary,[tabindex]';
   const controls = (el) => [el, ...el.querySelectorAll(CONTROLS)].filter((e) => e.matches(CONTROLS) && e.tabIndex !== -1);
@@ -200,7 +233,10 @@
     // ---- one look at the page after anything changed in it. Between changes nothing runs ----
     let raf = 0, sized = new Set();
     const sizes = new ResizeObserver((list) => new Set(list.map((r) => r.target.closest(NAV))).forEach((nav) => thread(nav))); // in this very frame, so the thread stays on an item that a fold is moving
-    const changes = new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(look); });
+    const changes = new MutationObserver((list) => {
+      if (list.some((r) => r.attributeName === 'data-bu-skin' && r.target === html)) fit();
+      if (!raf) raf = requestAnimationFrame(look);
+    });
     function look() {
       raf = 0;
       if (document.body) place();
@@ -211,7 +247,8 @@
       sized = next;
       changes.takeRecords(); // what was added just now is no reason to look again
     }
-    changes.observe(document, { subtree: true, childList: true, attributeFilter: ['aria-current', 'aria-selected'] });
+    changes.observe(document, { subtree: true, childList: true, attributeFilter: ['aria-current', 'aria-selected', 'data-bu-skin'] });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', fit);
 
     // an Enter that moved the focus is used up: still on its way or held down, it would press what has the focus now
     ['keydown', 'keypress'].forEach((type) => addEventListener(type, (e) => {
@@ -255,6 +292,7 @@
     sync = () => {
       html.classList.toggle('bu-calm', !!opt.calm);
       if (opt.colour) html.style.setProperty('--bu-here-set', opt.colour); else html.style.removeProperty('--bu-here-set');
+      fit();
       queue();
     };
     sync(); look();

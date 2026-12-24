@@ -14,6 +14,7 @@ import re
 import shutil
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -61,6 +62,19 @@ def device_name() -> str:
     except Exception:
         pass
     return "CPU"
+
+
+_ffmpeg = threading.Lock()
+
+
+def find_ffmpeg():
+    """Puts ffmpeg within reach (the first time, that is a download). Locked, because splitting and listening both ask."""
+    with _ffmpeg:
+        try:
+            import static_ffmpeg
+            static_ffmpeg.add_paths(weak=True)
+        except ImportError:
+            pass
 
 
 def _hook_progress(callback):
@@ -113,11 +127,7 @@ class Splitter:
     def load(self):
         if self.sep_vocal:
             return
-        try:
-            import static_ffmpeg
-            static_ffmpeg.add_paths(weak=True)
-        except ImportError:
-            pass
+        find_ffmpeg()
         self.log("Loading models (first run downloads about 700 MB)...")
         self.sep_vocal = self._make()
         self.sep_vocal.load_model(model_filename=VOCAL_MODEL)

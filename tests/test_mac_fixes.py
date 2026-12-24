@@ -53,6 +53,7 @@ class Window(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
         self.api = gui.Api()
+        self.api.settings["listen"] = False
 
     def test_five_quick_clicks_open_one_file_window(self):
         closed, opened = threading.Event(), []
@@ -69,7 +70,7 @@ class Window(unittest.TestCase):
 
     def drop(self, files, left):
         with mock.patch.object(gui, "_dnd_state", {"paths": left}), mock.patch.object(gui.threading, "Thread") as t:
-            t.side_effect = lambda target, args, daemon: mock.Mock(start=lambda: target(*args))
+            t.side_effect = lambda target, args=(), daemon=None: mock.Mock(start=lambda: target(*args))
             gui.on_drop(self.api, {"dataTransfer": {"files": files}})
         return [q["name"] for q in self.api.queue]
 

@@ -4,3 +4,4 @@ soundfile
 numpy
 static-ffmpeg
 pywebview>=5.3
+beat-this

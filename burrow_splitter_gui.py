@@ -16,13 +16,15 @@ import webview
 from webview.dom import DOMEventHandler, _dnd_state
 
 import burrow_splitter as core
+import song_info
 import updates
 
 HERE = Path(__file__).resolve().parent
 SETTINGS = Path(os.environ.get("BURROW_SPLITTER_HOME") or HERE) / "settings.json"  # see BURROW_SPLITTER_HOME in burrow_splitter.py
 SKINS = ("classic", "dark", "sunrise", "lilac", "dusk", "midnight", "glass", "paper", "notebook")  # the names in ui/burrow-ui/burrow-ui.js
 WAVE_COLORS = ("#3ef0ff", "#ff4fd8", "#ffb347", "#7dff6a", "#000000")  # the names are in ui/app.js
-LOOK = {"look": SKINS, "wave": (True, False), "ripple": (True, False), "magnetic": (True, False), "waveColor": WAVE_COLORS}  # each look setting and what it may be
+LOOK = {"look": SKINS, "wave": (True, False), "ripple": (True, False), "magnetic": (True, False), "waveColor": WAVE_COLORS,
+        "listen": (True, False), "keys": ("both", "camelot", "name")}  # each setting in the Settings pop-up and what it may be; the first is the default
 VERSION = (HERE / "VERSION").read_text().strip()
 UPDATES = SETTINGS.parent / "updates"
 LOG = SETTINGS.parent / "splitter.log"
@@ -57,7 +59,7 @@ class Api:
     def __init__(self):
         self._window = None  # private: pywebview walks every public attribute, and walking the window can hang the start
         self.settings = load_settings()
-        self.queue = []  # dicts: id, path, name, status, pct, label, out
+        self.queue = []  # dicts: id, path, name, status, pct, label, out, bpm, key, unsure, reading, found, mine (this session split it)
         self.running = False
         self.stop_flag = False
         self.splitter = None
@@ -67,6 +69,8 @@ class Api:
         self._next = 1
         self._lock = threading.Lock()
         self._dialog = threading.Lock()
+        self._tags = threading.Lock()
+        self._listening = threading.Lock()
         self.note = ""  # shown under the drop area
         threading.Thread(target=self._detect_device, daemon=True).start()
 
@@ -109,13 +113,70 @@ class Api:
                 if str(f) in known:
                     continue
                 done = core.is_done(self.settings["output"], f.stem, self.settings["stems"])
+                bpm, key = song_info.read_tags(self._stem_files(f.stem)[0]) if done else (None, None)
                 self.queue.append({
                     "id": self._next, "path": str(f), "name": f.name,
                     "status": "done" if done else "waiting", "pct": 100 if done else 0,
                     "label": "Already split" if done else "Waiting",
                     "out": str(Path(self.settings["output"]) / f.stem),
+                    "bpm": bpm, "key": key, "unsure": False, "found": None, "mine": False,
+                    "reading": self.settings["listen"] and not key,
                 })
                 self._next += 1
+        self._push()
+        self._listen()
+
+    # ---- BPM and key ---------------------------------------------------
+    def _stem_files(self, track, out=None):
+        """The stems this track has on disk."""
+        return [p for p in (core.stem_path(out or self.settings["output"], track, s) for s in core.STEMS) if p.exists()]
+
+    def _listen(self):
+        threading.Thread(target=self._listen_all, daemon=True).start()
+
+    def _listen_all(self):
+        with self._listening:  # one song at a time; a second call waits, then finds what is left
+            listener = None
+            while item := next((q for q in self.queue if q["reading"]), None):
+                heard = {"bpm": None, "key": None, "sure": False}
+                try:
+                    core.find_ffmpeg()
+                    listener = listener or song_info.Listener(core.MODEL_DIR)
+                    heard = listener.listen(item["path"])
+                except Exception:  # the song can still be split, and BPM and key can be typed in
+                    log.exception("Couldn't listen to %s", item["path"])
+                with self._lock:
+                    item["found"] = {"bpm": heard["bpm"], "key": heard["key"]} if heard["bpm"] or heard["key"] else None
+                    if item["reading"]:  # not filled in by hand meanwhile
+                        item.update(reading=False, bpm=item["bpm"] or heard["bpm"], key=heard["key"], unsure=bool(heard["key"]) and not heard["sure"])
+                if item["mine"]:
+                    self._tag(item)
+                self._push()
+
+    def _tag(self, item):
+        """Puts BPM and key in the stems. A key it isn't sure of stays out until someone confirms it."""
+        failed = False
+        with self._tags:
+            for p in self._stem_files(Path(item["path"]).stem, Path(item["out"]).parent):
+                try:
+                    song_info.write_tags(p, item["bpm"], None if item["unsure"] else item["key"])
+                except (OSError, ValueError):
+                    log.exception("Couldn't save BPM and key in %s", p)
+                    failed = True
+        if failed:
+            self.note = f"Couldn't save BPM and key in every stem of {item['name']}. If they're open in another program, close it and save again."
+
+    def set_info(self, item_id, bpm, key):
+        """BPM and key typed in by hand. Nonsense is ignored."""
+        ok_bpm = bpm is None or (type(bpm) in (int, float) and song_info.BPM_MIN <= bpm <= song_info.BPM_MAX)
+        item = next((q for q in self.queue if q["id"] == item_id), None)
+        if not item or not ok_bpm or (key is not None and key not in song_info.KEYS):
+            return
+        with self._lock:
+            item.update(bpm=bpm and round(bpm, 1), key=key, unsure=False, reading=False)
+        self.note = ""
+        if item["status"] == "done":
+            self._tag(item)
         self._push()
 
     # ---- called from the page -----------------------------------------
@@ -152,7 +213,7 @@ class Api:
                     done = core.is_done(res[0], Path(q["path"]).stem, self.settings["stems"])
                     q.update(status="done" if done else "waiting", pct=100 if done else 0,
                              label="Already split" if done else "Waiting",
-                             out=str(Path(res[0]) / Path(q["path"]).stem))
+                             out=str(Path(res[0]) / Path(q["path"]).stem), mine=False)
             self._push()
 
     def set_stems(self, stems):
@@ -165,6 +226,10 @@ class Api:
     def set_look(self, change):
         self.settings.update({k: v for k, v in change.items() if v in LOOK.get(k, ())})
         self._save()
+        if "listen" in change:
+            for q in self.queue:
+                q["reading"] = self.settings["listen"] and not q["key"] and not q["bpm"]
+            self._listen()
         self._push()
 
     def remove(self, item_id):
@@ -245,7 +310,7 @@ class Api:
                 if not item:
                     break
                 stems, out = list(self.settings["stems"]), self.settings["output"]
-                item.update(status="working", pct=0, label="Loading models", out=str(Path(out) / Path(item["path"]).stem))
+                item.update(status="working", pct=0, label="Loading models", mine=False, out=str(Path(out) / Path(item["path"]).stem))
                 self._push()
                 t0, last = time.time(), [0.0]
 
@@ -257,6 +322,9 @@ class Api:
 
                 try:
                     self.splitter.split(item["path"], out, stems, progress)
+                    item["mine"] = True
+                    if not item["reading"]:  # otherwise the listener does it when it knows
+                        self._tag(item)
                     item.update(status="done", pct=100, label=f"Done in {time.time() - t0:.0f}s")
                 except Exception as e:
                     log.exception("Failed: %s", item["path"])

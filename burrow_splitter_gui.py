@@ -22,21 +22,21 @@ import updates
 
 HERE = Path(__file__).resolve().parent
 SETTINGS = Path(os.environ.get("BURROW_SPLITTER_HOME") or HERE) / "settings.json"  # see BURROW_SPLITTER_HOME in burrow_splitter.py
-SKINS = ("classic", "dark", "sunrise", "lilac", "dusk", "midnight", "glass", "paper", "notebook")  # the names in ui/burrow-ui/burrow-ui.js
-WAVE_COLORS = ("#3ef0ff", "#ff4fd8", "#ffb347", "#7dff6a", "#000000")  # the names are in ui/app.js
-LOOK = {"look": SKINS, "wave": (True, False), "ripple": (True, False), "magnetic": (True, False), "waveColor": WAVE_COLORS,
+SKINS = ("burrow", "daylight", "classic", "dark", "sunrise", "lilac", "dusk", "midnight", "glass", "paper", "notebook")  # the names in ui/burrow-ui/burrow-ui.js
+COLOURS = ("", "#54c7ec", "#ffb347", "#c78bff", "#ff7a90", "#ff4fd8", "#7dff6a")  # the thread's; "" is the look's own. The names are in ui/app.js
+LOOK = {"look": SKINS, "calm": (False, True), "magnetic": (True, False), "waveColor": COLOURS,
         "listen": (True, False), "keys": ("both", "camelot", "name")}  # each setting in the Settings pop-up and what it may be; the first is the default
 VERSION = (HERE / "VERSION").read_text().strip()
 UPDATES = SETTINGS.parent / "updates"
 LOG = SETTINGS.parent / "splitter.log"
 log = logging.getLogger("burrow")
 CAN_INSTALL = sys.platform == "win32" and bool(os.environ.get("BURROW_SPLITTER_HOME"))  # the installed Windows app; anywhere else, open the download page
-DEFAULTS = {"output": str(Path.home() / "Music" / "Burrow Splitter"), "stems": core.STEMS, "midi": [], **{k: allowed[0] for k, allowed in LOOK.items()}}
+DEFAULTS = {"output": str(Path.home() / "Music" / "Burrow Splitter"), "stems": core.STEMS, "midi": [], **{k: allowed[0] for k, allowed in LOOK.items()}, "look": "classic"}  # what settings from before an option existed get
 
 
 def load_settings():
     if not SETTINGS.exists():
-        return {**DEFAULTS, "look": "glass"}  # a fresh install; anyone who already has settings keeps their look
+        return {**DEFAULTS, "look": "burrow", "magnetic": False}  # a fresh install; anyone who already has settings keeps their look
     try:
         saved = json.loads(SETTINGS.read_text())
         if saved.get("look") == "clear":  # 0.2.0 had two kinds of glass

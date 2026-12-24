@@ -26,14 +26,14 @@ async function showStem(stem, level) {
   if (!got.notes) return message(`No MIDI from ${stem} yet. The stem is already there, so this doesn't split the song again.`, `Make MIDI from ${stem}`);
   Object.assign(M, { notes: got.notes, level: got.level });
   $("mfile").textContent = `${got.notes.length} note${got.notes.length === 1 ? "" : "s"}. Saved as ${got.file}`;
-  for (const b of document.querySelectorAll("[data-l]")) b.setAttribute("aria-pressed", String(Number(b.dataset.l) === got.level));
+  for (const b of document.querySelectorAll("[data-l]")) b.setAttribute("aria-current", String(Number(b.dataset.l) === got.level));
   $("mtools").classList.remove("off");
   draw();
 }
 
 function tabs() {
   const have = songOf()?.midi ?? [];
-  $("mtabs").innerHTML = MIDI.map((s) => `<button class="bu-chip p-${s}" data-t="${s}" aria-pressed="${s === M.stem}" title="${have.includes(s) ? "Has a MIDI file" : "No MIDI file yet"}"><i style="background:${have.includes(s) ? "var(--c)" : "none"}"></i>${s}</button>`).join("");
+  $("mtabs").innerHTML = MIDI.map((s) => `<button class="bu-tab" data-t="${s}" aria-current="${s === M.stem}" title="${have.includes(s) ? "Has a MIDI file" : "No MIDI file yet"}"><i class="bu-state" data-s="${have.includes(s) ? "ok" : "off"}"></i> ${s}</button>`).join("");
 }
 
 function message(text, button) {

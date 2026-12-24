@@ -3,9 +3,9 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let S = null;
 
-const COLOURS = { "#3ef0ff": "Cyan", "#ff4fd8": "Pink", "#ffb347": "Amber", "#7dff6a": "Lime", "#000000": "Black" };
-$("skin").innerHTML = Object.entries(BurrowUI.SKINS).map(([id, name]) => `<option value="${id}">${name}</option>`).join("");
-$("colours").innerHTML = Object.entries(COLOURS).map(([c, name]) => `<button data-c="${c}" title="${name}" aria-label="${name}" style="background:${c}"></button>`).join("");
+const COLOURS = { "": "The look's own", "#54c7ec": "Blue", "#ffb347": "Amber", "#c78bff": "Violet", "#ff7a90": "Rose", "#ff4fd8": "Pink", "#7dff6a": "Lime" };
+$("skin").innerHTML = Object.entries(BurrowUI.SKINS).map(([id, name]) => `<label class="bu-check"><input type="radio" name="skin" value="${id}"><span>${name}</span></label>`).join("");
+$("colours").innerHTML = Object.entries(COLOURS).map(([c, name]) => `<button data-c="${c}" title="${name}" aria-label="${name}"${c && ` style="background:${c}"`}></button>`).join("");
 
 // Keys arrive as "Am" or "Bb". A minor key has the same Camelot number as the major key three notes up: A minor is 8A, C major is 8B.
 const NOTES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
@@ -20,7 +20,7 @@ const SORT = { bpm: (x) => x.bpm ?? 999, key: (x) => rank[x.key] ?? 999 };
 
 const MIDI = ["Bass", "Piano", "Guitar", "Vocals"]; // the same as STEMS in stem_notes.py
 
-// Python sends the whole state several times a second while it splits. Redrawing only what changed keeps focus and the wave outline steady.
+// Python sends the whole state several times a second while it splits. Redrawing only what changed keeps focus and movement steady.
 const shown = new WeakMap();
 function put(el, html) {
   if (shown.get(el) !== html) { el.innerHTML = html; shown.set(el, html); }
@@ -29,17 +29,14 @@ function put(el, html) {
 window.ui = {
   render(state) {
     S = state;
-    const { look, wave, ripple, magnetic, waveColor, listen, keys } = state.settings;
-    $("skin").value = BurrowUI.setSkin(look);
+    const { look, calm, magnetic, waveColor, listen, keys } = state.settings;
+    document.querySelector(`#skin [value="${BurrowUI.setSkin(look)}"]`).checked = true;
     $("listen").checked = listen;
     $("keys").value = keys;
-    $("wave").checked = wave;
-    $("ripple").checked = ripple;
-    $("ripple").disabled = !wave;
+    $("calm").checked = calm;
     $("magnetic").checked = magnetic;
-    document.documentElement.classList.toggle("ink", waveColor === "#000000");
-    for (const b of $("colours").children) b.setAttribute("aria-pressed", String(b.dataset.c === waveColor));
-    BurrowUI.set({ wave, ripple, magnetic, colour: waveColor });
+    for (const b of $("colours").children) b.setAttribute("aria-pressed", String(b.dataset.c === BurrowUI.readColour(waveColor)));
+    BurrowUI.set({ calm, magnetic, colour: waveColor });
 
     $("note").textContent = state.note;
 
@@ -53,39 +50,34 @@ window.ui = {
 
     const dev = $("device");
     const gpu = state.device.includes("GPU");
-    dev.classList.toggle("bu-ok", gpu);
-    dev.classList.toggle("bu-warn", !gpu && state.device !== "...");
+    dev.dataset.s = gpu ? "ok" : state.device === "..." ? "off" : "warn";
     dev.textContent = state.device === "..." ? "Checking..." : state.device;
     dev.title = gpu ? "Splitting runs on your graphics chip" : "No GPU found: splitting works, just slower";
 
-    put($("stems"), state.stemNames.map((s) => `<button class="bu-chip p-${s}" data-s="${s}"><i></i>${s}</button>`).join(""));
-    for (const b of $("stems").children) {
-      b.setAttribute("aria-pressed", String(state.settings.stems.includes(b.dataset.s)));
+    put($("stems"), state.stemNames.map((s) => tick("stem", s)).join(""));
+    for (const b of document.querySelectorAll("[data-stem]")) {
+      b.checked = state.settings.stems.includes(b.dataset.stem);
       b.disabled = state.running;
     }
-    put($("midistems"), MIDI.map((s) => `<button class="bu-chip p-${s}" data-m="${s}"><i></i>${s}</button>`).join(""));
-    for (const b of $("midistems").children) {
-      const saved = state.settings.stems.includes(b.dataset.m);
-      b.setAttribute("aria-pressed", String(saved && state.settings.midi.includes(b.dataset.m)));
+    put($("midistems"), MIDI.map((s) => tick("midi", s)).join(""));
+    for (const b of document.querySelectorAll("[data-midi]")) {
+      const saved = state.settings.stems.includes(b.dataset.midi);
+      b.checked = saved && state.settings.midi.includes(b.dataset.midi);
       b.disabled = state.running || !saved;
-      b.title = saved ? "" : `Pick ${b.dataset.m} under Stems first`;
+      b.parentElement.title = saved ? "" : `Pick ${b.dataset.midi} under Stems first`;
     }
-    $("outpath").textContent = state.settings.output;
+    $("outpath").textContent = $("outpath").title = state.settings.output;
 
     const by = SORT[$("sort").value];
     const q = by ? [...state.queue].sort((a, b) => by(a) - by(b)) : state.queue; // only the list; Python splits in the order added
     $("sortby").hidden = q.length < 2;
     const n = (st) => q.filter((x) => x.status === st).length;
-    $("qsum").textContent = q.length ? `${q.length} track${q.length > 1 ? "s" : ""} · ${n("done")} done · ${n("waiting") + n("working")} to go${n("failed") ? ` · ${n("failed")} failed` : ""}` : "Nothing yet";
-    $("clear").style.display = n("done") + n("failed") ? "" : "none";
-    const list = $("list");
-    const rows = q.length ? q : [null];
-    while (list.children.length > rows.length) list.lastElementChild.remove();
-    rows.forEach((x, i) => {
-      const el = list.children[i] || list.appendChild(document.createElement("div"));
-      el.className = x ? `item bu-row ${x.status}` : "bu-quiet";
-      put(el, x ? row(x) : "Add some tracks and they'll line up here.");
-    });
+    const togo = n("waiting") + n("working");
+    $("say").textContent = !togo ? "Add some tracks to begin." : togo === 1 ? "One track is waiting." : `${togo} tracks are waiting.`;
+    $("qsum").textContent = q.length ? [`${q.length} track${q.length > 1 ? "s" : ""}`, n("done") && `${n("done")} done`, togo && `${togo} to go`, n("failed") && `${n("failed")} failed`].filter(Boolean).join(", ") : "Nothing yet";
+    $("clear").hidden = !(n("done") + n("failed"));
+    $("empty").hidden = q.length > 0;
+    drawQueue(q);
 
     const go = $("go");
     const left = n("waiting");
@@ -96,24 +88,51 @@ window.ui = {
   },
 };
 
+const tick = (kind, stem) => `<label class="bu-check"><input type="checkbox" data-${kind}="${stem}"><i class="sq p-${stem}"></i><span>${stem}</span></label>`;
+
+// The queue. Every song keeps its own row, so one that comes, goes or changes places can be seen doing it.
+const rows = new Map(); // song id: its row
+function drawQueue(q) {
+  const list = $("list"), ids = new Set(q.map((x) => x.id)), gone = [...rows].filter(([id]) => !ids.has(id)), added = [];
+  for (const [id, el] of gone) {
+    rows.delete(id);
+    gone.length < 20 ? BurrowUI.leave(el) : el.remove(); // a whole folder at once is too much to move
+  }
+  for (const x of q) {
+    if (!rows.has(x.id)) {
+      const el = document.createElement("div");
+      el.className = "bu-row item";
+      rows.set(x.id, el);
+      added.push(el);
+      list.append(el);
+    }
+    const el = rows.get(x.id), working = x.status === "working";
+    put(el, row(x));
+    // the progress is set apart from the rest of the row: drawn again with it, the mark and the bar would start over every time
+    el.querySelector("small").textContent = working ? `${x.pct}%, ${x.label[0].toLowerCase()}${x.label.slice(1)}` : x.label + (x.status === "done" && x.midi.length ? `, MIDI from ${x.midi.join(", ")}` : "");
+    el.querySelector(".bu-meter").hidden = !working;
+    el.querySelector(".bu-meter>i").style.width = `${x.pct}%`;
+  }
+  const order = q.map((x) => rows.get(x.id));
+  if (order.some((el, i) => i && order[i - 1].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)) BurrowUI.glide(list, () => list.append(...order));
+  if (added.length < 20) for (const el of added) BurrowUI.enter(el);
+}
+
+const MARK = { waiting: "off", working: "run", done: "ok", failed: "bad" };
 function row(x) {
-  const acts = [];
-  if (x.status === "done") acts.push(`<button class="bu-btn2 s" data-a="open" data-id="${x.id}">Open</button>`, `<button class="bu-btn2 s" data-a="midi" data-id="${x.id}">MIDI</button>`, `<button class="bu-btn2 s" data-a="redo" data-id="${x.id}">Redo</button>`);
-  if (x.status === "failed") acts.push(`<button class="bu-btn2 s" data-a="redo" data-id="${x.id}">Retry</button>`, `<button class="bu-btn2 s" data-a="open_log">Details</button>`);
-  if (x.status !== "working") acts.push(`<button class="bu-btn2 s" data-a="remove" data-id="${x.id}" title="Remove" aria-label="Remove">✕</button>`);
-  const bar = x.status === "working" ? `<span class="bu-meter"><i style="width:${x.pct}%"></i></span><span class="pct">${x.pct}%</span>` : "";
-  return `<span class="nm" title="${esc(x.path)}">${esc(x.name)}</span>
-    <span class="st">${bar}<span>${esc(x.label)}${x.status === "done" && x.midi.length ? ` · MIDI from ${x.midi.join(", ")}` : ""}</span></span>${tempo(x)}<span class="acts">${acts.join("")}</span>`;
+  const act = (a, words, kind = 2) => `<button class="bu-btn${kind}" data-a="${a}" data-id="${x.id}">${words}</button>`;
+  const acts = { waiting: "", working: "", done: act("open", "Open") + act("midi", "MIDI") + act("redo", "Redo"), failed: act("redo", "Retry") + act("open_log", "Details") }[x.status];
+  return `<i class="bu-state" data-s="${MARK[x.status]}"></i><div><b title="${esc(x.path)}">${esc(x.name)}</b><small></small><div class="bu-meter"><i></i></div></div>${tempo(x)}<span class="bu-acts">${acts}${x.status === "working" ? "" : act("remove", "Remove", 3)}</span>`;
 }
 
 function tempo(x) {
-  const style = S.settings.keys, k = KEYS[x.key], cls = `tempo${style === "both" ? "" : " short"}`;
+  const style = S.settings.keys, k = KEYS[x.key], cls = `bu-btn3 tempo${style === "both" ? "" : " short"}`;
   if (x.reading) return `<button class="${cls}" disabled><span class="all"><small>Listening...</small></span></button>`;
   const open = `<button class="${cls}" data-a="edit" data-id="${x.id}" title="Change BPM and key" aria-label="Change BPM and key of ${esc(x.name)}">`;
   if (!x.bpm && !k) return `${open}<span class="all"><small>Add BPM and key</small></span></button>`;
   const key = !k ? "–" : style === "name" ? k.name.replace(" minor", "m").replace(" major", "") : k.code;
-  const under = x.unsure ? "Check key" : k && style === "both" ? k.name : "Key";
-  return `${open}<span><b>${x.bpm ?? "–"}</b><small>BPM</small></span><span class="${x.unsure ? "unsure" : ""}"><b>${key}</b><small>${under}</small></span></button>`;
+  const under = x.unsure ? '<span class="bu-state" data-s="warn">Check key</span>' : `<small>${k && style === "both" ? k.name : "Key"}</small>`;
+  return `${open}<span><b>${x.bpm ?? "–"}</b><small>BPM</small></span><span><b>${key}</b>${under}</span></button>`;
 }
 
 // The pop-up that corrects one song
@@ -156,17 +175,10 @@ document.addEventListener("click", (e) => {
     pywebview.api.install_update();
   } else if (b.id === "upcheck") {
     pywebview.api.check_update();
-  } else if (b.dataset.c) {
+  } else if ("c" in b.dataset) {
     pywebview.api.set_look({ waveColor: b.dataset.c });
-  } else if (b.dataset.s) {
-    const on = new Set(S.settings.stems);
-    on.has(b.dataset.s) ? on.delete(b.dataset.s) : on.add(b.dataset.s);
-    if (on.size) pywebview.api.set_stems([...on]);
   } else if (b.dataset.e) {
     EDIT[b.dataset.e]();
-  } else if (b.dataset.m) {
-    const on = S.settings.midi;
-    pywebview.api.set_midi(on.includes(b.dataset.m) ? on.filter((s) => s !== b.dataset.m) : [...on, b.dataset.m]);
   } else if (b.dataset.a === "midi") {
     openMidi(Number(b.dataset.id));
   } else if (b.dataset.a === "edit") {
@@ -178,20 +190,28 @@ document.addEventListener("click", (e) => {
   }
 });
 
+$("stems").addEventListener("change", (e) => {
+  const on = [...document.querySelectorAll("[data-stem]:checked")].map((b) => b.dataset.stem);
+  if (on.length) pywebview.api.set_stems(on);
+  else e.target.checked = true; // the last stem stays on
+});
+$("midistems").addEventListener("change", ({ target: { checked, dataset } }) => {
+  const others = S.settings.midi.filter((s) => s !== dataset.midi);
+  pywebview.api.set_midi(checked ? [...others, dataset.midi] : others);
+});
 $("skin").addEventListener("change", (e) => pywebview.api.set_look({ look: e.target.value }));
 $("keys").addEventListener("change", (e) => pywebview.api.set_look({ keys: e.target.value }));
 $("sort").addEventListener("change", () => ui.render(S));
 $("ebpm").addEventListener("keydown", (e) => e.key === "Enter" && EDIT.save());
-for (const id of ["listen", "wave", "ripple", "magnetic"]) $(id).addEventListener("change", (e) => pywebview.api.set_look({ [id]: e.target.checked }));
+for (const id of ["listen", "calm", "magnetic"]) $(id).addEventListener("change", (e) => pywebview.api.set_look({ [id]: e.target.checked }));
 
-// Every card here is as wide as the window, so the buttons inside are what leans toward the pointer ("card: .none").
-BurrowUI.start({ pull: ":is(.bu-btn,.bu-btn2,.bu-chip):not(:disabled)", card: ".none" });
+BurrowUI.start();
 
-// Drag highlight (the drop itself is handled in Python, which gets the real file paths).
+// The whole window takes a drop (the drop itself is handled in Python, which gets the real file paths).
 let depth = 0;
-document.addEventListener("dragenter", (e) => { e.preventDefault(); depth++; $("drop").classList.add("over"); });
-document.addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; $("drop").classList.remove("over"); } });
+document.addEventListener("dragenter", (e) => { e.preventDefault(); depth++; $("drop").hidden = false; });
+document.addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; $("drop").hidden = true; } });
 document.addEventListener("dragover", (e) => e.preventDefault());
-document.addEventListener("drop", (e) => { e.preventDefault(); depth = 0; $("drop").classList.remove("over"); });
+document.addEventListener("drop", (e) => { e.preventDefault(); depth = 0; $("drop").hidden = true; });
 
 window.addEventListener("pywebviewready", () => pywebview.api.state().then(ui.render));

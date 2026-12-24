@@ -2,7 +2,7 @@
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-BARS = [("#ff6b9d", .55), ("#ffd34d", .80), ("#6fa8dc", .45), ("#ff981f", .95), ("#b38cff", .62), ("#6fcf6f", .72)]  # the stem colours from ui/style.css
+BARS = [("#ff6b9d", .55), ("#ffd34d", .80), ("#6fa8dc", .45), ("#ff981f", .95), ("#b38cff", .62), ("#6fcf6f", .72)]  # the stem colours
 OUT = Path(__file__).resolve().parent.parent / "launcher"
 
 

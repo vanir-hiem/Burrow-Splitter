@@ -37,12 +37,12 @@ On a Mac, the button opens the download page. Nothing installs unless you press 
 ![Burrow Splitter window](docs/screenshots/window.png)
 
 1. Open Burrow Splitter (from the installer, or `run_mac.command` / `run_windows.bat`).
-2. Drag tracks or whole folders onto it (or use **Add tracks** / **Add a folder**).
+2. Drag tracks or whole folders anywhere into the window (or use **Add tracks** / **Add a folder**).
 3. Pick which stems you want, and where they go (default: `Music/Burrow Splitter`).
 4. Check the BPM and key it found, and click them if they need correcting.
 5. Press **Split**. Each track gets its own folder: `<Track name>/<Track name> - Vocals.wav` and so on.
 
-**Settings** at the top right changes the skin, the movement, and how BPM and key are found and shown. On a Mac the skins need macOS 14.5 or newer.
+**Settings** at the top right changes the look, the movement, and how BPM and key are found and shown. On a Mac the looks need macOS 14.5 or newer.
 
 Tracks that already have stems show as "Already split" and are skipped. Use **Redo** to split one again.
 The first split downloads the models (about 700 MB) into `models`.

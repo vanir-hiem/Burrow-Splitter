@@ -24,15 +24,16 @@ details (names, paths with real usernames, hostnames, track libraries).
   Each file carries a checksum, so one that was changed in another program is recognised and never written over. `ui/midi.js` draws and plays the notes.
 - `updates.py`: looks for and installs new versions (standard library only). Any new `.py` file the window needs also goes in `launcher/burrow_splitter.spec`.
 - `ui/`: the page (plain HTML, CSS, JS). Calls Python through `pywebview.api.<method>`. `style.css` is layout only.
-- `ui/burrow-ui/`: an unchanged copy of the shared look, [burrow-ui](https://github.com/vanir-hiem/burrow-ui). Never edit it here; its README says how to update it.
+- `ui/burrow-ui/`: an unchanged copy (with its fonts) of the shared look, [burrow-ui](https://github.com/vanir-hiem/burrow-ui). Never edit it here; its README says how to update it.
 - Keep `Api` attributes that aren't for the page private (`_window`): pywebview walks every public one, and walking the window hangs the start on Windows.
 - When a Mac's graphics chip fails (`Splitter.split`), the track gets one fresh try, then the session moves to the processor.
 - `splitter.log` (next to `settings.json`) holds versions, drops and full errors. Ask for it with every bug report; it has file names in it, so never paste one in public.
 - Progress comes from hooking tqdm's `update` (`_hook_progress`): pass 1 is 0 to 60%, pass 2 60 to 97%, saving the rest.
 
 ## Rules
-- The look comes from burrow-ui: use its parts (`bu-card`, `bu-btn`, `bu-chip`, ...) and `--bu-*` values, and no fixed colours apart from the
-  six stem dots. Check a change to the page in a dark skin, a light skin and Glass. The look settings and what they may be are in `LOOK` (`burrow_splitter_gui.py`).
+- The look comes from burrow-ui: use its parts (`bu-sec`, `bu-rows`, `bu-check`, `bu-state`, ...) and `--bu-*` values, and no fixed colours apart from the
+  six stems. Four shapes, four jobs: a button does something, plain words go somewhere, a tick box or switch chooses, a mark with words tells. Nothing
+  is boxed and nothing is a pill: `tests/test_look.py` runs the package's own checker (needs Node). Check a change to the page in Burrow, Daylight and Glass. The look settings and what they may be are in `LOOK` (`burrow_splitter_gui.py`).
 - Output naming is `<out>/<Track>/<Track> - <Stem>.wav`. Tracks with every chosen stem present are skipped; don't change the names without a migration.
 - Stems keep the original level (`normalization_threshold=1.0`). Don't normalize per stem.
 - Model weights download to `models/` at first run and are never committed.

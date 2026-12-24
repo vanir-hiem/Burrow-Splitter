@@ -3,48 +3,69 @@
    Everything sits in the cascade layer "burrow", so a plain rule in an app always wins without !important. */
 @layer burrow{
 
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(fonts/atkinson-400.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(fonts/atkinson-700.woff2) format("woff2")}
+@font-face{font-family:Literata;font-weight:200 900;font-display:swap;src:url(fonts/literata.woff2) format("woff2")}
+@font-face{font-family:Literata;font-style:italic;font-weight:200 900;font-display:swap;src:url(fonts/literata-italic.woff2) format("woff2")}
+
 /* ---- values every skin shares ---- */
 :root{
   color-scheme:dark;
   --bu-page:#1c1512;--bu-side:#241b17;--bu-card:#2c221d;--bu-well:#1e1714;--bu-sel:#3a2c24;--bu-float:#2c221d;
-  --bu-line:#3d3029;--bu-edge:#3d3029;--bu-ink:#f6ead8;--bu-muted:#bfae98;
+  --bu-line:#3d3029;--bu-edge:#635549;--bu-ink:#f6ead8;--bu-muted:#bfae98;--bu-faint:var(--bu-muted);
+  --bu-hover:color-mix(in srgb,var(--bu-ink) 5%,transparent);
   --bu-accent:#e0a35a;--bu-main:#e0a35a;--bu-main-line:#e0a35a;--bu-on:#2a1a0e;
-  --bu-ok:light-dark(#2f7a3c,#7fca8a);--bu-ok-bg:light-dark(#e6f2e7,#1d2b1f);
-  --bu-warn:light-dark(#8a5a00,#e6b85c);--bu-warn-bg:light-dark(#fbf0d9,#2d2615);
-  --bu-bad:light-dark(#a1342a,#ef8a7f);--bu-bad-bg:light-dark(#f8e4e1,#33201d);
-  --bu-r:12px;--bu-r-button:8px;--bu-r-field:8px;--bu-lit:none;
-  --bu-font:"Segoe UI",system-ui,sans-serif;
-  --bu-wave:#3ef0ff;
+  --bu-ok:light-dark(#2f7a3c,#7fca8a);--bu-warn:light-dark(#8a5a00,#e6b85c);--bu-bad:light-dark(#a1342a,#ef8a7f); /* for marks, never for words */
+  /* the thread. An app puts the owner's own colour in --bu-here-set on <html>, and it wins in every look */
+  --bu-here-own:light-dark(#1f5f5b,#5fcbbd);--bu-here:var(--bu-here-set,var(--bu-here-own));
+  --bu-r:6px;--bu-r-button:6px;--bu-r-field:6px;
+  --bu-detail-w:330px; /* a page that needs a wider pane sets its own */
+  --bu-font:"Atkinson Hyperlegible",Verdana,sans-serif;--bu-read:Literata,Georgia,serif;
+  --bu-breath:.72; /* how faint a breathing mark gets. A look with a softer accent stays nearer to full */
+  --bu-spring:cubic-bezier(.3,1.35,.45,1);--bu-out:cubic-bezier(.2,.8,.2,1);
   /* the side bar may have its own colours (Notebook does); otherwise it follows the page */
-  --bu-side-ink:var(--bu-ink);--bu-side-muted:var(--bu-muted);--bu-side-sel:var(--bu-sel);--bu-side-well:var(--bu-well);--bu-side-line:var(--bu-line);
+  --bu-side-ink:var(--bu-ink);--bu-side-muted:var(--bu-muted);--bu-side-sel:var(--bu-sel);--bu-side-well:var(--bu-well);--bu-side-line:var(--bu-line);--bu-side-float:var(--bu-float);
   --bu-side-accent:var(--bu-accent);--bu-side-main:var(--bu-main);--bu-side-main-line:var(--bu-main-line);--bu-side-on:var(--bu-on);
+  --bu-side-faint:var(--bu-faint);--bu-side-hover:var(--bu-hover);--bu-side-here:var(--bu-here);--bu-side-ok:var(--bu-ok);--bu-side-warn:var(--bu-warn);--bu-side-bad:var(--bu-bad);
 }
 
 /* ---- skins. Classic is the set above ---- */
+:root[data-bu-skin=burrow]{
+  --bu-page:#1c1512;--bu-side:#15100d;--bu-card:#2b211b;--bu-well:#130e0b;--bu-sel:rgba(246,234,216,.09);--bu-float:#2b211b;
+  --bu-line:rgba(246,234,216,.1);--bu-edge:rgba(246,234,216,.26);--bu-hover:rgba(246,234,216,.05);--bu-ink:#f6ead8;--bu-muted:#c2b19b;--bu-faint:#a39380;
+  --bu-accent:#e0a35a;--bu-main:#e0a35a;--bu-main-line:#e0a35a;--bu-on:#24160a;
+}
+:root[data-bu-skin=daylight]{
+  color-scheme:light;
+  --bu-page:#f7f4ee;--bu-side:#efeae0;--bu-card:#fffdf8;--bu-well:#ebe5d9;--bu-sel:rgba(31,29,26,.08);--bu-float:#fffdf8;
+  --bu-line:rgba(31,29,26,.12);--bu-edge:rgba(31,29,26,.38);--bu-hover:rgba(31,29,26,.05);--bu-ink:#1f1d1a;--bu-muted:#5d564c;--bu-faint:#6b645a;
+  --bu-accent:#8a4f00;--bu-breath:.77;--bu-main:#8a4f00;--bu-main-line:#8a4f00;--bu-on:#ffffff;
+  --bu-side-faint:#696258; /* faint is 4.4:1 on a hovered row of this side bar */
+}
 :root[data-bu-skin=dark]{
   --bu-page:#151617;--bu-side:#1b1c1e;--bu-card:#222325;--bu-well:#171819;--bu-sel:#2c2d2f;--bu-float:#222325;
-  --bu-line:#2f3133;--bu-edge:#2f3133;--bu-ink:#dfe0e1;--bu-muted:#a3a5aa;--bu-on:#1a1b1c;
+  --bu-line:#2f3133;--bu-edge:#535558;--bu-ink:#dfe0e1;--bu-muted:#a3a5aa;--bu-on:#1a1b1c;
 }
 :root[data-bu-skin=sunrise]{
   color-scheme:light;
   --bu-page:linear-gradient(160deg,#fff7ec 0%,#ffe6d2 55%,#ffd3c0 100%);--bu-side:rgba(255,240,226,.55);--bu-card:#fcf9f6;--bu-well:#f8ede6;--bu-sel:#edd2c3;--bu-float:#fcf9f6;
-  --bu-line:#eccebd;--bu-edge:#eccebd;--bu-ink:#391f11;--bu-muted:#84451f;
-  --bu-accent:#915716;--bu-main:#915716;--bu-main-line:#915716;--bu-on:#f9f0ea;
+  --bu-line:#eccebd;--bu-edge:#bb8e73;--bu-ink:#391f11;--bu-muted:#84451f;
+  --bu-accent:#915716;--bu-breath:.85;--bu-main:#915716;--bu-main-line:#915716;--bu-on:#f9f0ea;
 }
 :root[data-bu-skin=lilac]{
   color-scheme:light;
   --bu-page:linear-gradient(160deg,#fcfaff 0%,#eee6fb 55%,#e1d4f6 100%);--bu-side:rgba(244,238,253,.6);--bu-card:#f9f8fb;--bu-well:#eeeaf4;--bu-sel:#d5cce4;--bu-float:#f9f8fb;
-  --bu-line:#d1c7e2;--bu-edge:#d1c7e2;--bu-ink:#221931;--bu-muted:#58417f;
-  --bu-accent:#7a4fc4;--bu-main:#7a4fc4;--bu-main-line:#7a4fc4;--bu-on:#f1edf6;
+  --bu-line:#d1c7e2;--bu-edge:#9e8fb8;--bu-ink:#221931;--bu-muted:#58417f;
+  --bu-accent:#7a4fc4;--bu-breath:.88;--bu-main:#7a4fc4;--bu-main-line:#7a4fc4;--bu-on:#f1edf6;
 }
 :root[data-bu-skin=dusk]{
   --bu-page:linear-gradient(160deg,#3a1d3c 0%,#2b1b26 50%,#2a1d17 100%);--bu-side:rgba(20,10,18,.45);--bu-card:#2c1d27;--bu-well:#1e141b;--bu-sel:#382633;--bu-float:#2c1d27;
-  --bu-line:#3d2937;--bu-edge:#3d2937;--bu-ink:#ece2e9;--bu-muted:#bc9bb2;
-  --bu-accent:#e0559f;--bu-main:#e0559f;--bu-main-line:#e0559f;--bu-on:#22161e;
+  --bu-line:#3d2937;--bu-edge:#6b5263;--bu-ink:#ece2e9;--bu-muted:#bc9bb2;
+  --bu-accent:#e0559f;--bu-breath:.85;--bu-main:#e0559f;--bu-main-line:#e0559f;--bu-on:#22161e;
 }
 :root[data-bu-skin=midnight]{
   --bu-page:linear-gradient(160deg,#1c2a4a 0%,#151d2e 50%,#121418 100%);--bu-side:rgba(8,12,22,.45);--bu-card:#192030;--bu-well:#111621;--bu-sel:#20293e;--bu-float:#192030;
-  --bu-line:#232c43;--bu-edge:#232c43;--bu-ink:#e1e5ed;--bu-muted:#91a1c6;
+  --bu-line:#232c43;--bu-edge:#505c79;--bu-ink:#e1e5ed;--bu-muted:#91a1c6;
   --bu-accent:#6fa8ff;--bu-main:#6fa8ff;--bu-main-line:#6fa8ff;--bu-on:#131825;
 }
 /* Paper (from Burrow Server) and Notebook (from Burrow Writer) follow the computer's light or dark setting */
@@ -56,91 +77,239 @@
 }
 :root[data-bu-skin=notebook]{
   color-scheme:light dark;
-  --bu-page:light-dark(#eeeeec,#191b21);--bu-side:light-dark(#233a80,#141a30);--bu-card:light-dark(#ffffff,#23262e);--bu-well:light-dark(#eeeeec,#191b21);--bu-sel:light-dark(#d3d4d6,#3a3e49);--bu-float:light-dark(#ffffff,#23262e);
-  --bu-line:light-dark(#d3d4d6,#3a3e49);--bu-edge:light-dark(#d3d4d6,#3a3e49);--bu-ink:light-dark(#22252d,#e8e9ee);--bu-muted:light-dark(#5b606d,#a6abb9);
+  --bu-page:light-dark(#eeeeec,#191b21);--bu-side:light-dark(#233a80,#141a30);--bu-card:light-dark(#ffffff,#23262e);--bu-well:light-dark(#eeeeec,#191b21);--bu-sel:light-dark(#dadbdd,#3a3e49);--bu-float:light-dark(#ffffff,#23262e);
+  --bu-line:light-dark(#d3d4d6,#3a3e49);--bu-edge:light-dark(#a3a6ac,#545864);--bu-ink:light-dark(#22252d,#e8e9ee);--bu-muted:light-dark(#5b606d,#a6abb9);
   --bu-accent:light-dark(#233a80,#ffd257);--bu-main:light-dark(#233a80,#ffd257);--bu-main-line:light-dark(#233a80,#ffd257);--bu-on:light-dark(#ffffff,#22252d);
-  --bu-side-ink:#ffffff;--bu-side-muted:#c3cdec;--bu-side-sel:light-dark(#3a54a6,#2b3869);--bu-side-well:light-dark(#1b2d66,#0e1324);--bu-side-line:light-dark(#3a54a6,#2b3869);
+  --bu-side-ink:#ffffff;--bu-side-muted:#c3cdec;--bu-side-sel:light-dark(#3852a4,#2b3869);--bu-side-well:light-dark(#1b2d66,#0e1324);--bu-side-line:light-dark(#3a54a6,#2b3869);
   --bu-side-accent:#ffd257;--bu-side-main:#ffd257;--bu-side-main-line:#ffd257;--bu-side-on:#22252d;
+  /* this bar is dark on a light computer too */
+  --bu-side-float:var(--bu-side-well);--bu-side-faint:var(--bu-side-muted);--bu-side-hover:rgba(255,255,255,.05);--bu-side-here:var(--bu-here-set,#ffd257);--bu-side-ok:#7fca8a;--bu-side-warn:#e6b85c;--bu-side-bad:#f1938a;
 }
 :root[data-bu-skin=glass]{
-  --bu-page:rgba(14,12,22,.72);--bu-side:rgba(0,0,0,.18);--bu-card:rgba(255,255,255,.055);--bu-well:rgba(0,0,0,.22);--bu-sel:rgba(255,255,255,.13);--bu-float:#26222f;
-  --bu-line:rgba(255,255,255,.13);--bu-edge:rgba(255,255,255,.34);--bu-ink:#f5f3ff;--bu-muted:#d4cfe0;
-  --bu-main:rgba(224,163,90,.26);--bu-main-line:rgba(224,163,90,.75);--bu-on:#ffffff;
-  --bu-r:16px;--bu-r-button:999px;--bu-r-field:10px;--bu-lit:inset 0 1px 0 rgba(255,255,255,.16);
+  --bu-page:rgba(14,12,22,.82);--bu-side:rgba(0,0,0,.22);--bu-card:#2a2531;--bu-well:rgba(0,0,0,.28);--bu-sel:rgba(255,255,255,.11);--bu-float:#2a2531;
+  --bu-line:rgba(255,255,255,.12);--bu-edge:rgba(255,255,255,.34);--bu-hover:rgba(255,255,255,.06);--bu-ink:#f5f3ff;--bu-muted:#d4cfe0;--bu-faint:#c6c0d3;
+  --bu-accent:#e0a35a;--bu-breath:.82;--bu-main:#e0a35a;--bu-main-line:#e0a35a;--bu-on:#24160a;
 }
 /* Glass draws its own backdrop. An app whose window really is see-through adds data-bu-see-through to <html>. */
 :root[data-bu-skin=glass]:not([data-bu-see-through]){
-  background:radial-gradient(50% 60% at 14% 20%,#5f8fd8,transparent 72%),radial-gradient(46% 60% at 88% 12%,#e08a5a,transparent 72%),radial-gradient(60% 60% at 70% 96%,#8a4fb0,transparent 72%),linear-gradient(160deg,#2c4a72,#3a2a4c);
+  background:linear-gradient(160deg,#2c2a3a,#1d1a26);
   background-attachment:fixed;
 }
 
-/* ---- parts ---- */
-body{margin:0;min-height:100vh;background:var(--bu-page);background-attachment:fixed;color:var(--bu-ink);font-family:var(--bu-font)}
-.bu-bar{
-  background:var(--bu-side);border:0 solid var(--bu-side-line);color:var(--bu-side-ink);
-  --bu-ink:var(--bu-side-ink);--bu-muted:var(--bu-side-muted);--bu-sel:var(--bu-side-sel);--bu-well:var(--bu-side-well);--bu-line:var(--bu-side-line);
-  --bu-accent:var(--bu-side-accent);--bu-main:var(--bu-side-main);--bu-main-line:var(--bu-side-main-line);--bu-on:var(--bu-side-on);
-}
-.bu-card{background:var(--bu-card);color:var(--bu-ink);border:1px solid var(--bu-line);border-radius:var(--bu-r);box-shadow:var(--bu-lit);padding:16px}
-.bu-row{background:var(--bu-well);color:var(--bu-ink);border:1px solid var(--bu-line);border-radius:calc(var(--bu-r) - 4px);padding:10px 12px}
+/* ---- parts. Four shapes, four jobs: a button does something, plain words go somewhere, a box or switch chooses, a mark tells.
+   Content is never boxed: a section is space and a rule, a list is rows. Only what floats has an edge on every side ---- */
+:is(.bu-btn,.bu-btn2,.bu-btn3,.bu-tab,.bu-bar,.bu-check>input,.bu-switch,.bu-field,.bu-swatches>button,.bu-row,.bu-figs,.bu-head,.bu-body>*,.bu-detail,.bu-detail>*,.bu-menu,.bu-pop,.bu-msg){box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bu-page);background-attachment:fixed;color:var(--bu-ink);font:15px/1.45 var(--bu-font)}
+/* the accent, not the thread: the owner may choose a thread colour that a light look hides */
+:focus-visible{outline:2px solid var(--bu-accent);outline-offset:2px}
 .bu-title{margin:0;font-weight:700;color:var(--bu-ink);text-shadow:none}
+.bu-title>small{margin-left:10px;color:var(--bu-muted);font:400 13px var(--bu-font)}
 .bu-quiet{color:var(--bu-muted)}
+:is(.bu-acts,.bu-end){position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bu-end{margin-left:auto}
+.bu-acts:empty{display:none}
 
-:is(.bu-btn,.bu-btn2,.bu-tab,.bu-chip){font:600 14px/1.2 var(--bu-font);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
-:is(button,a,[role=button],[role=tab]):is(.bu-btn,.bu-btn2,.bu-tab,.bu-chip){cursor:pointer}
-:is(.bu-btn,.bu-btn2){min-height:36px;padding:8px 16px;border:1px solid var(--bu-main-line);border-radius:var(--bu-r-button);box-shadow:var(--bu-lit)}
-.bu-btn{background:var(--bu-main);color:var(--bu-on)}
-.bu-btn2{background:transparent;color:var(--bu-ink);border-color:var(--bu-edge)}
-:is(.bu-btn2,.bu-tab,button.bu-chip):hover{background:var(--bu-sel)}
-.bu-tabs{display:inline-flex;gap:3px;padding:3px;background:var(--bu-well);border:1px solid var(--bu-line);border-radius:999px}
-.bu-tab{min-height:32px;padding:6px 14px;background:transparent;color:var(--bu-muted);border:1px solid transparent;border-radius:999px}
-:is(.bu-tab,.bu-chip):is([aria-selected=true],[aria-pressed=true],[aria-current]:not([aria-current=false])){background:var(--bu-sel);color:var(--bu-ink);box-shadow:var(--bu-lit)}
-.bu-chip{padding:4px 11px;font-size:12px;background:transparent;color:var(--bu-muted);border:1px solid var(--bu-line);border-radius:999px}
-.bu-chip[aria-pressed=true]{border-color:var(--bu-accent)}
+/* buttons: one filled button on a page at a time */
+:is(.bu-btn,.bu-btn2,.bu-btn3){display:inline-flex;align-items:center;justify-content:center;gap:7px;height:30px;padding:0 12px;border:1px solid transparent;border-radius:var(--bu-r-button);background:none;color:var(--bu-ink);font:inherit;line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer}
+.bu-btn{background:var(--bu-main);border-color:var(--bu-main-line);color:var(--bu-on);font-weight:700}
+.bu-btn2{border-color:var(--bu-edge)}
+.bu-btn3{color:var(--bu-muted)}
+:is(.bu-btn2,.bu-btn3):hover:not(:disabled){background:var(--bu-hover)}
+:is(.bu-btn2,.bu-btn3)[aria-pressed=true]{background:var(--bu-sel);border-color:var(--bu-edge);color:var(--bu-ink)}
+.bu-big{height:38px;padding:0 18px;font-size:16px}
+.bu-sq{aspect-ratio:1;padding:0;font-size:19px}
 
-.bu-field{font:400 14px/1.4 var(--bu-font);min-height:36px;padding:7px 12px;background:var(--bu-well);color:var(--bu-ink);border:1px solid var(--bu-line);border-radius:var(--bu-r-field)}
-.bu-field::placeholder{color:var(--bu-muted);opacity:1}
-select.bu-field option{background:var(--bu-float);color:var(--bu-ink)}
+/* tabs: words over a rule, and the thread under the one you are on */
+.bu-tabs{display:flex;flex-wrap:wrap;gap:0 24px;margin:22px 0 24px;border-bottom:1px solid var(--bu-line)}
+.bu-tab{padding:8px 0 10px;border:0;background:none;color:var(--bu-muted);font:inherit;text-decoration:none;white-space:nowrap;cursor:pointer}
+.bu-tab:is(:hover,[aria-selected=true],[aria-current]:not([aria-current=false])){color:var(--bu-ink)}
+.bu-tab>b{margin-left:6px;color:color-mix(in srgb,var(--bu-accent) 70%,var(--bu-ink));font-variant-numeric:tabular-nums} /* a count. The accent alone is under 4.5:1 in some looks */
+.bu-tabs.bu-in{display:inline-flex;gap:0 16px;margin:0;border:0}
+.bu-in>.bu-tab{padding:4px 0 5px}
+[data-bu-nav]{position:relative}
+.bu-thread{position:absolute;left:0;top:0;width:0;height:2px;background:var(--bu-here);pointer-events:none}
+[data-bu-nav=y]>.bu-thread{width:100%;height:0;background:var(--bu-sel);box-shadow:inset -2px 0 0 var(--bu-here)}
+/* without the script there is no thread, so the current one draws a still line in the same place */
+.bu-tabs:not(:has(>.bu-thread))>.bu-tab:is([aria-selected=true],[aria-current]:not([aria-current=false])){box-shadow:inset 0 -1px var(--bu-here),0 1px var(--bu-here)}
+[data-bu-nav=y]:not(:has(>.bu-thread)) .bu-tab:is([aria-selected=true],[aria-current]:not([aria-current=false])){background:var(--bu-sel);box-shadow:inset -2px 0 0 var(--bu-here)}
+
+/* bars. One with a data-bu-nav="y" list in it is a side bar, any other is a top bar. A page's own bar is bu-pagebar */
+.bu-bar{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;padding:12px 38px 0;border-bottom:1px solid var(--bu-line)}
+.bu-bar>.bu-title{padding-bottom:12px;font:600 18px/1.2 var(--bu-read)}
+.bu-bar>.bu-end{padding-bottom:10px}
+.bu-pagebar{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;margin:0 0 20px;border-bottom:1px solid var(--bu-line)}
+.bu-pagebar>.bu-title{font:700 19px/1.2 var(--bu-read);padding-bottom:2px}
+.bu-pagebar>.bu-end{gap:4px;padding:3px 0}
+:is(.bu-bar,.bu-pagebar)>.bu-tabs{align-self:flex-end;margin:0;border:0} /* the thread lies on the bar's own rule */
+/* the side bar hands its own colours to the parts inside it */
+.bu-bar:has([data-bu-nav=y]){
+  background:var(--bu-side);color:var(--bu-side-ink);
+  --bu-ink:var(--bu-side-ink);--bu-muted:var(--bu-side-muted);--bu-sel:var(--bu-side-sel);--bu-well:var(--bu-side-well);--bu-line:var(--bu-side-line);--bu-float:var(--bu-side-float);
+  --bu-accent:var(--bu-side-accent);--bu-main:var(--bu-side-main);--bu-main-line:var(--bu-side-main-line);--bu-on:var(--bu-side-on);
+  --bu-faint:var(--bu-side-faint);--bu-hover:var(--bu-side-hover);--bu-here:var(--bu-side-here);--bu-ok:var(--bu-side-ok);--bu-warn:var(--bu-side-warn);--bu-bad:var(--bu-side-bad);
+}
+.bu-bar:has([data-bu-nav=y]){flex:none;flex-flow:column;align-items:stretch;gap:0;width:196px;min-height:0;padding:16px 0 10px;border:0}
+.bu-bar:has([data-bu-nav=y])>.bu-title{display:flex;align-items:center;gap:11px;padding:2px 14px 16px;font-size:22px}
+.bu-bar:has([data-bu-nav=y])>.bu-field{margin:0 14px 12px;text-align:center}
+.bu-bar:has([data-bu-nav=y])>.bu-tabs{align-self:auto;margin:0 14px 12px}
+[data-bu-nav=y]{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+[data-bu-nav=y] :is(.bu-tab,.bu-head){position:relative;z-index:1;display:block;width:100%;min-height:34px;padding:6px 12px;color:var(--bu-muted);font-weight:400;text-align:center;outline-offset:-2px}
+[data-bu-nav=y] :is(.bu-tab,.bu-head):is(:hover,[aria-selected=true],[aria-current]:not([aria-current=false])){color:var(--bu-ink)}
+[data-bu-nav=y] .bu-tab:is([aria-selected=true],[aria-current]:not([aria-current=false])){font-weight:700}
+[data-bu-nav=y]>.bu-end{margin:auto 0 0}
+
+/* the page opens by saying how things stand, in a sentence. Then sections, figures and rows */
+.bu-say{max-width:25em;margin:0;font:500 27px/1.3 var(--bu-read);letter-spacing:-.005em;text-wrap:balance}
+.bu-say a{color:inherit;text-decoration:underline;text-decoration-color:var(--bu-accent);text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer}
+.bu-say+.bu-quiet{margin:8px 0 0}
+.bu-sec{margin-top:32px}
+.bu-sec>h2{display:flex;align-items:baseline;gap:12px;margin:0;padding:0 6px 8px;font:700 15px/1.3 var(--bu-font)}
+.bu-sec>h2>small{color:var(--bu-faint);font-size:13px;font-weight:400}
+.bu-sec>h2>.bu-end{font-weight:400}
+.bu-figs{display:flex;flex-wrap:wrap;gap:14px 34px;padding:4px 6px}
+.bu-figs b{display:block;font:600 24px/1.2 var(--bu-read);font-variant-numeric:tabular-nums}
+.bu-figs small{color:var(--bu-muted);font-size:13px}
+/* a row: a mark, picture or box if there is one, the words in a div or span, and what stands at the end */
+.bu-rows{container-type:inline-size;margin:0;padding:0;border-top:1px solid var(--bu-line);list-style:none}
+.bu-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;row-gap:2px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--bu-line)}
+.bu-row>:first-child{margin-right:12px}
+.bu-row>.bu-state:empty{width:14px}
+.bu-row>:is(div,span):not(.bu-state,.bu-acts){grid-column:2;margin:0}
+.bu-row>:is(div,span):not(.bu-state,.bu-acts)~*{grid-column:3;margin:0 0 0 12px}
+.bu-row>*>b{display:block}
+.bu-row small{display:block;color:var(--bu-muted);font-size:13px}
+@container (max-width:620px){.bu-row>:is(div,span):not(.bu-state,.bu-acts)~.bu-acts{grid-column:2;margin:0}}
+.bu-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.bu-table th{padding:6px;color:var(--bu-faint);font-size:13px;font-weight:400;text-align:left}
+.bu-table td{padding:10px 6px;border-top:1px solid var(--bu-line);vertical-align:baseline}
+.bu-table tr:last-child>td{border-bottom:1px solid var(--bu-line)}
+.bu-table td small{display:block;color:var(--bu-muted);font-size:13px}
+.bu-table [data-num]{text-align:right}
+/* a row you can open has tabindex="0"; the one that is open has aria-current="true" */
+:is(.bu-row,.bu-table tr)[tabindex]{cursor:pointer;outline-offset:-2px}
+:is(.bu-row,.bu-table tr)[tabindex]:not([aria-current=true]):hover{background:var(--bu-hover)}
+:is(.bu-row,.bu-table tr)[aria-current=true]{background:var(--bu-sel);box-shadow:inset 2px 0 0 var(--bu-here)}
+
+/* a state is a mark and words. The shape differs as well as the colour, and the words keep their own colour */
+.bu-state{display:inline-flex;align-items:center;gap:8px;color:var(--bu-muted);font-size:13px;white-space:nowrap}
+.bu-state::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--bu-faint)}
+.bu-state[data-s=ok]::before{background:var(--bu-ok)}
+.bu-state[data-s=warn]::before{background:var(--bu-warn);border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.bu-state[data-s=bad]::before{background:var(--bu-bad);border-radius:1px;transform:rotate(45deg) scale(.86)}
+.bu-state[data-s=off]::before{background:none;box-shadow:inset 0 0 0 1.5px var(--bu-faint)}
+.bu-state[data-s=run]::before{background:var(--bu-accent)}
+
+/* one line of settings: the words in a span, then one control. No inset and no rule, so it fits in a fold */
+.bu-opt{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.bu-opt>:first-child{flex:1;min-width:180px}
+.bu-opt small{display:block;color:var(--bu-muted);font-size:13px}
+
+/* choices and fields. <label class="bu-check"><input type="checkbox"><span>Words</span></label>, or type="radio" */
+.bu-check{display:inline-flex;align-items:center;gap:8px;margin-right:22px;padding:4px 0;cursor:pointer}
+.bu-check>input{appearance:none;display:grid;place-items:center;flex:none;width:17px;height:17px;margin:0;border:1.5px solid var(--bu-faint);border-radius:4px;cursor:inherit}
+.bu-check>input[type=radio]{border-radius:50%}
+.bu-check>input::after{content:"";width:9px;height:5px;border:solid var(--bu-on);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg) scale(0)}
+.bu-check>input:checked{background:var(--bu-main);border-color:var(--bu-main-line)}
+.bu-check>input:checked::after{transform:translateY(-1px) rotate(-45deg) scale(1)}
+.bu-check:has(>input:not(:checked))>span{color:var(--bu-muted)}
 /* <input type="checkbox" role="switch" class="bu-switch"> */
-.bu-switch{appearance:none;box-sizing:border-box;position:relative;flex:none;width:42px;height:24px;margin:0;border:1px solid var(--bu-muted);border-radius:999px;background:var(--bu-well);cursor:pointer}
-.bu-switch::before{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--bu-muted);transition:transform .16s ease}
+.bu-switch{appearance:none;position:relative;flex:none;width:36px;height:20px;margin:0;border:1.5px solid var(--bu-faint);border-radius:6px;background:none;cursor:pointer}
+.bu-switch::before{content:"";position:absolute;left:3px;top:3px;width:11px;height:11px;border-radius:3px;background:var(--bu-muted)}
 .bu-switch:checked{background:var(--bu-main);border-color:var(--bu-main-line)}
-.bu-switch:checked::before{transform:translateX(18px);background:var(--bu-on)}
-.bu-meter{height:8px;background:var(--bu-well);border-radius:999px;overflow:hidden}
-.bu-meter>i{display:block;height:100%;background:var(--bu-accent);border-radius:999px}
+.bu-switch:checked::before{transform:translateX(16px);background:var(--bu-on)}
+.bu-field{height:32px;min-width:0;padding:0 10px;border:1px solid var(--bu-edge);border-radius:var(--bu-r-field);background:var(--bu-well);color:var(--bu-ink);font:inherit}
+.bu-field::placeholder{color:var(--bu-faint);opacity:1}
+select.bu-field{padding:0 6px}
+select.bu-field option{background:var(--bu-float);color:var(--bu-ink)}
+textarea.bu-field{height:auto;padding:8px 10px;resize:vertical}
+.bu-meter{height:4px;background:var(--bu-sel);overflow:hidden}
+.bu-meter>i{display:block;height:100%;background:var(--bu-accent)}
+/* each button gives its colour as its own background; one that gives none shows the look's own thread colour */
+.bu-swatches{display:flex;flex-wrap:wrap;gap:8px}
+.bu-swatches>button{width:26px;height:26px;padding:0;border:2px solid transparent;border-radius:6px;background:var(--bu-here-own);cursor:pointer}
+.bu-swatches>[aria-pressed=true]{border-color:var(--bu-ink);transform:scale(1.12)}
 
-:is(.bu-menu,.bu-pop,.bu-msg){background:var(--bu-float);color:var(--bu-ink);border:1px solid var(--bu-line);border-radius:var(--bu-r);box-shadow:0 12px 30px rgba(0,0,0,.35)}
-.bu-menu{display:grid;min-width:200px;padding:6px}
-.bu-menu>:is(button,a){font:400 14px/1.3 var(--bu-font);text-align:start;text-decoration:none;padding:8px 10px;background:none;color:inherit;border:0;border-radius:calc(var(--bu-r) - 4px);cursor:pointer}
-.bu-menu>:is(button,a):is(:hover,:focus-visible){background:var(--bu-sel)}
-.bu-pop{padding:20px;max-width:min(480px,calc(100vw - 32px))}
-.bu-pop::backdrop{background:rgba(0,0,0,.5)}
-.bu-msg{padding:12px 16px;border-left:4px solid var(--bu-accent)}
-/* good, warning and trouble: add to a chip, row or message */
-.bu-ok{--bu-state:var(--bu-ok);--bu-state-bg:var(--bu-ok-bg)}
-.bu-warn{--bu-state:var(--bu-warn);--bu-state-bg:var(--bu-warn-bg)}
-.bu-bad{--bu-state:var(--bu-bad);--bu-state-bg:var(--bu-bad-bg)}
-.bu-chip:is(.bu-ok,.bu-warn,.bu-bad){color:var(--bu-state);background:var(--bu-state-bg);border-color:var(--bu-state)}
-:is(.bu-row,.bu-msg):is(.bu-ok,.bu-warn,.bu-bad){border-left:4px solid var(--bu-state)}
+/* a fold: bu-head is the button and says aria-expanded, bu-body comes right after it and holds one element */
+.bu-fold{border-bottom:1px solid var(--bu-line)}
+.bu-head{display:flex;align-items:baseline;gap:12px;width:100%;padding:12px 6px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.bu-head>small{margin-left:auto;color:var(--bu-muted);font-size:13px;font-weight:400}
+.bu-head::after{content:"";flex:none;display:inline-block;width:6px;height:6px;margin-left:4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg)}
+.bu-head:not(:has(>small))::after{margin-left:auto}
+.bu-head[aria-expanded=true]::after{transform:translateY(0) rotate(225deg)}
+.bu-body{display:grid;grid-template-rows:0fr;visibility:hidden} /* hidden, so nothing in a closed fold can be tabbed to */
+.bu-head[aria-expanded=true]+.bu-body{grid-template-rows:1fr;visibility:inherit}
+.bu-body>*{min-width:0;min-height:0;padding:0 6px;overflow:clip}
+.bu-head[aria-expanded=true]+.bu-body>*{overflow:visible} /* a menu in it may hang out below */
+.bu-body>*::after{content:"";display:block;height:18px} /* padding here would keep a closed fold open */
+[data-bu-nav=y] .bu-fold{border:0}
+[data-bu-nav=y] .bu-head::after{margin-left:9px}
+[data-bu-nav=y] .bu-body>*{padding:0}
+[data-bu-nav=y] .bu-body>*::after{content:none}
 
-:is(.bu-btn,.bu-btn2,.bu-tab,.bu-chip,.bu-field,.bu-switch):disabled{opacity:.5;cursor:default}
-:is(.bu-btn,.bu-btn2,.bu-tab,.bu-chip,.bu-field,.bu-switch,.bu-card,.bu-row,.bu-menu>*):focus-visible{outline:2px solid var(--bu-accent);outline-offset:2px}
+/* the pane beside a list, last in a flex row or an "auto" grid column. It holds one element, and data-open opens it */
+.bu-detail{flex:none;width:0;overflow:hidden;visibility:hidden;background:var(--bu-well)}
+.bu-detail[data-open]{width:var(--bu-detail-w);visibility:inherit}
+.bu-detail>*{width:var(--bu-detail-w);height:100%;padding:22px;border-left:1px solid var(--bu-line);overflow-y:auto}
+.bu-detail .bu-title{margin:14px 0 4px}
+.bu-detail dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:18px 0;font-size:14px}
+.bu-detail dt{color:var(--bu-faint)}
+.bu-detail dd{margin:0}
+:is(.bu-detail,.bu-pop) .bu-title{font:600 21px/1.25 var(--bu-read)}
+:is(.bu-detail,.bu-pop) p{margin:8px 0 0}
+@media (max-width:760px){
+  .bu-bar{padding-inline:18px}
+  .bu-say{font-size:22px}
+  .bu-detail{position:fixed;inset:0;z-index:5}
+  .bu-detail[data-open]{width:auto;background:linear-gradient(var(--bu-well),var(--bu-well)),var(--bu-float)} /* the well of Glass is see-through */
+  .bu-detail[data-open]>*{width:100%;border:0}
+}
+
+/* what floats */
+:is(.bu-menu,.bu-pop,.bu-msg){background:var(--bu-float);color:var(--bu-ink);border:1px solid var(--bu-edge);border-radius:var(--bu-r);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.bu-menu{position:absolute;z-index:4;display:grid;min-width:190px;padding:6px;font-weight:400}
+:is(.bu-acts,.bu-end)>.bu-menu{top:calc(100% + 6px);right:0}
+.bu-menu>:is(button,a){padding:7px 10px;border:0;border-radius:4px;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;outline-offset:-2px;cursor:pointer}
+.bu-menu>:is(button,a):hover{background:var(--bu-hover)}
+.bu-menu small{margin-left:8px;color:var(--bu-muted);font-size:13px}
+.bu-menu>p{margin:0;padding:7px 10px}
+.bu-pop{width:min(460px,calc(100vw - 40px));max-height:calc(100vh - 40px);padding:22px 24px 20px;overflow-y:auto}
+.bu-pop::backdrop{background:color-mix(in srgb,var(--bu-well) 66%,transparent)}
+:is(.bu-pop,.bu-pop>form)>.bu-acts{margin-top:18px}
+.bu-msg{position:fixed;left:50%;bottom:18px;z-index:6;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 36px);padding:9px 14px;transform:translate(-50%,70px);visibility:hidden}
+.bu-msg[data-open]{transform:translate(-50%);visibility:visible}
+
+:is(.bu-btn,.bu-btn2,.bu-btn3,.bu-tab,.bu-field,.bu-switch):disabled,.bu-check:has(>:disabled){opacity:.45;cursor:default}
+/* parts set their own display, which would win over the hidden attribute */
+:root [class][hidden]{display:none}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--bu-line) padding-box;border:2px solid transparent;border-radius:999px}
+::-webkit-scrollbar-thumb{background:var(--bu-line) padding-box;border:3px solid transparent;border-radius:5px}
 ::-webkit-scrollbar-thumb:hover{background-color:var(--bu-accent)}
 
-/* ---- movement. burrow-ui.js adds .bu-waves while the wave is on, and draws the ring and the pull ---- */
-.bu-waves :is(.bu-card,.bu-btn,.bu-btn2,.bu-tab,.bu-chip):is(:hover,:focus-visible):not(:disabled,:is([data-bu-still],dialog,[popover]) *,[data-bu-still]){border-color:transparent;outline:0}
-#bu-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:9000;overflow:visible;display:none}
-#bu-ring path{fill:none;stroke:var(--bu-wave);stroke-linecap:round;stroke-linejoin:round}
-#bu-ring .r0{stroke-width:1.2;opacity:.45}#bu-ring .r1{stroke-width:1.6;opacity:.55}#bu-ring .r2{stroke-width:2.4}#bu-ring .r3{stroke:#fff;stroke-width:1.6}
-.bu-ink #bu-ring :is(.r0,.r1){opacity:.8}.bu-ink #bu-ring .r2{stroke-width:3} /* a black outline: dark line, white tip */
-.bu-pull{transition:transform .45s cubic-bezier(.2,.9,.25,1.25)}
-.bu-pull.bu-near{transition:transform .12s ease-out}
-/* put on a page when it is shown: it rises in with a small bounce */
-.bu-page{animation:bu-page-in .5s cubic-bezier(.34,1.5,.64,1) backwards}
-@keyframes bu-page-in{from{opacity:0;transform:translateY(12px)}}
-.bu-calm .bu-page{animation:none}
-@media (prefers-reduced-motion:reduce){.bu-page{animation:none}.bu-switch::before{transition:none}}
+/* ---- movement. All of it is in here, so bu-calm on <html> or the computer's own setting stops all of it.
+   Words are never scaled or tilted. burrow-ui.js adds bu-pull and bu-near, and moves the thread and rows itself ---- */
+@keyframes bu-page-in{from{opacity:0;transform:translateY(6px)}}
+@keyframes bu-run{to{opacity:var(--bu-breath)}}
+@media (prefers-reduced-motion:no-preference){:root:not(.bu-calm){
+  .bu-page,.bu-menu,.bu-pop[open]{animation:bu-page-in .26s var(--bu-out) backwards}
+  .bu-state[data-s=run]::before{animation:bu-run 1.1s ease-in-out infinite alternate}
+  .bu-state::before{transition:background .3s}
+  :is(.bu-btn,.bu-btn2,.bu-btn3){transition:transform .12s var(--bu-out),background .25s,border-color .25s,color .25s}
+  :is(.bu-btn,.bu-btn2,.bu-btn3):active:not(:disabled){transform:translateY(1px)}
+  :is(.bu-tab,.bu-head){transition:color .2s}
+  :is(.bu-row,.bu-table tr){transition:background .15s}
+  .bu-check>input,.bu-switch{transition:background .2s,border-color .2s}
+  .bu-check>input::after{transition:transform .25s var(--bu-spring)}
+  .bu-switch::before{transition:transform .34s var(--bu-spring),background .2s}
+  .bu-swatches>button{transition:transform .2s var(--bu-spring)}
+  .bu-meter>i{transition:width .3s linear}
+  .bu-head::after{transition:transform .34s ease-in-out}
+  .bu-body{transition:grid-template-rows .34s ease-in-out,visibility .34s}
+  .bu-head[aria-expanded=true]+.bu-body>*{transition:overflow 0s .34s allow-discrete} /* clipped until it is all the way open */
+  .bu-detail{transition:width .38s var(--bu-out),visibility .38s}
+  .bu-detail[data-open]{transition:width .38s var(--bu-out)} /* seen at once: what is hidden cannot take the focus */
+  .bu-msg{transition:transform .45s var(--bu-spring),visibility .45s}
+  .bu-pull{transition:transform .45s cubic-bezier(.2,.9,.25,1.25)}
+  .bu-pull.bu-near{transition:transform .12s ease-out}
+}}
 }

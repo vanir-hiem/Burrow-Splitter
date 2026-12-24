@@ -17,6 +17,7 @@ from webview.dom import DOMEventHandler, _dnd_state
 
 import burrow_splitter as core
 import song_info
+import stem_notes
 import updates
 
 HERE = Path(__file__).resolve().parent
@@ -30,7 +31,7 @@ UPDATES = SETTINGS.parent / "updates"
 LOG = SETTINGS.parent / "splitter.log"
 log = logging.getLogger("burrow")
 CAN_INSTALL = sys.platform == "win32" and bool(os.environ.get("BURROW_SPLITTER_HOME"))  # the installed Windows app; anywhere else, open the download page
-DEFAULTS = {"output": str(Path.home() / "Music" / "Burrow Splitter"), "stems": core.STEMS, **{k: allowed[0] for k, allowed in LOOK.items()}}
+DEFAULTS = {"output": str(Path.home() / "Music" / "Burrow Splitter"), "stems": core.STEMS, "midi": [], **{k: allowed[0] for k, allowed in LOOK.items()}}
 
 
 def load_settings():
@@ -59,7 +60,7 @@ class Api:
     def __init__(self):
         self._window = None  # private: pywebview walks every public attribute, and walking the window can hang the start
         self.settings = load_settings()
-        self.queue = []  # dicts: id, path, name, status, pct, label, out, bpm, key, unsure, reading, found, mine (this session split it)
+        self.queue = []  # dicts: id, path, name, status, pct, label, out, bpm, key, unsure, reading, found, mine (this session split it), midi (stems that have a MIDI file)
         self.running = False
         self.stop_flag = False
         self.splitter = None
@@ -71,6 +72,8 @@ class Api:
         self._dialog = threading.Lock()
         self._tags = threading.Lock()
         self._listening = threading.Lock()
+        self._writing = threading.Lock()
+        self._notes = {}  # the notes in each stem file looked at so far
         self.note = ""  # shown under the drop area
         threading.Thread(target=self._detect_device, daemon=True).start()
 
@@ -119,6 +122,7 @@ class Api:
                     "status": "done" if done else "waiting", "pct": 100 if done else 0,
                     "label": "Already split" if done else "Waiting",
                     "out": str(Path(self.settings["output"]) / f.stem),
+                    "midi": self._midi_files(Path(self.settings["output"]), f.stem),
                     "bpm": bpm, "key": key, "unsure": False, "found": None, "mine": False,
                     "reading": self.settings["listen"] and not key,
                 })
@@ -150,7 +154,7 @@ class Api:
                     if item["reading"]:  # not filled in by hand meanwhile
                         item.update(reading=False, bpm=item["bpm"] or heard["bpm"], key=heard["key"], unsure=bool(heard["key"]) and not heard["sure"])
                 if item["mine"]:
-                    self._tag(item)
+                    self._save_info(item)
                 self._push()
 
     def _tag(self, item):
@@ -175,9 +179,67 @@ class Api:
         with self._lock:
             item.update(bpm=bpm and round(bpm, 1), key=key, unsure=False, reading=False)
         self.note = ""
-        if item["status"] == "done":
-            self._tag(item)
+        if item["status"] == "done" or item["mine"]:
+            self._save_info(item)
         self._push()
+
+    def _save_info(self, item):
+        self._tag(item)
+        for stem in item["midi"]:  # the BPM is in there too
+            try:
+                level = stem_notes.level_of(core.midi_path(Path(item["out"]).parent, Path(item["path"]).stem, stem))
+                if level is not None:
+                    self._stem_notes(item, stem, level)
+            except Exception:
+                log.exception("Couldn't put the new BPM in the %s MIDI of %s", stem, item["path"])
+                self.note = f"Couldn't change the BPM in the MIDI files of {item['name']}."
+
+    # ---- MIDI ----------------------------------------------------------
+    def _midi_files(self, out, track):
+        return [s for s in stem_notes.STEMS if core.midi_path(out, track, s).exists()]
+
+    def _stem_notes(self, item, stem, level=None):
+        """(notes, level) of a stem. With a level, writes its MIDI file; without one, gives what the file has (None, None if it isn't ours)."""
+        out, track = Path(item["out"]).parent, Path(item["path"]).stem
+        wav, mid = str(core.stem_path(out, track, stem)), core.midi_path(out, track, stem)
+        with self._writing:
+            had = stem_notes.level_of(mid)
+            if had is None and (level is None or mid.exists()):  # not there, or someone's own work: never write over that
+                return None, None
+            if wav not in self._notes:
+                self._notes[wav] = stem_notes.find(wav, stem)
+            if level is not None:
+                stem_notes.write_midi(mid, self._notes[wav][level], item["bpm"], f"{track} - {stem}", level)
+                item["midi"] = self._midi_files(out, track)
+            else:
+                level = had
+        return self._notes[wav][level], level
+
+    def set_midi(self, stems):
+        self.settings["midi"] = [s for s in stem_notes.STEMS if s in stems]
+        self._save()
+        self._push()
+
+    def midi(self, item_id, stem, level=None):
+        """For the notes pop-up: the notes of a stem. With a level, it makes the file; without one, it only shows what is there."""
+        item = next((q for q in self.queue if q["id"] == item_id and q["status"] == "done"), None)
+        if not item or stem not in stem_notes.STEMS or level not in (None, 0, 1, 2):
+            return None
+        out, track = Path(item["out"]).parent, Path(item["path"]).stem
+        if not core.stem_path(out, track, stem).exists():
+            return {"problem": f"There is no {stem} stem in this song's folder. Pick {stem} under Stems, then press Redo."}
+        mid = core.midi_path(out, track, stem)
+        if level is None and not mid.exists():
+            return {}
+        try:
+            notes, level = self._stem_notes(item, stem, level)
+        except Exception:
+            log.exception("Couldn't make MIDI from %s of %s", stem, item["path"])
+            return {"problem": "That didn't work. If the file is open in another program, close it and try again."}
+        if notes is None:
+            return {"problem": f"{mid.name} was changed in another program, so Splitter leaves it alone. To make a new one, rename or move that file."}
+        self._push()
+        return {"notes": notes, "level": level, "file": mid.name}
 
     # ---- called from the page -----------------------------------------
     def state(self):
@@ -213,7 +275,8 @@ class Api:
                     done = core.is_done(res[0], Path(q["path"]).stem, self.settings["stems"])
                     q.update(status="done" if done else "waiting", pct=100 if done else 0,
                              label="Already split" if done else "Waiting",
-                             out=str(Path(res[0]) / Path(q["path"]).stem), mine=False)
+                             out=str(Path(res[0]) / Path(q["path"]).stem), mine=False,
+                             midi=self._midi_files(Path(res[0]), Path(q["path"]).stem))
             self._push()
 
     def set_stems(self, stems):
@@ -301,6 +364,19 @@ class Api:
         self._push()
 
     # ---- worker --------------------------------------------------------
+    def _make_chosen_midi(self, item, stems, out, progress):
+        track = Path(item["path"]).stem
+        for s in stem_notes.STEMS:  # these stems are new
+            self._notes.pop(str(core.stem_path(out, track, s)), None)
+        for s in [s for s in self.settings["midi"] if s in stems]:
+            progress(0.99, f"Finding the notes in {s}")
+            try:
+                if self._stem_notes(item, s, 1)[0] is None:
+                    self.note = f"{core.midi_path(out, track, s).name} was changed in another program, so it is left as it was."
+            except Exception:  # the stems are fine
+                log.exception("Couldn't make MIDI from %s of %s", s, item["path"])
+                self.note = f"The stems of {item['name']} are done, but the MIDI from {s} didn't work."
+
     def _run(self):
         try:
             if not self.splitter:
@@ -322,9 +398,10 @@ class Api:
 
                 try:
                     self.splitter.split(item["path"], out, stems, progress)
+                    self._make_chosen_midi(item, stems, out, progress)
                     item["mine"] = True
                     if not item["reading"]:  # otherwise the listener does it when it knows
-                        self._tag(item)
+                        self._save_info(item)
                     item.update(status="done", pct=100, label=f"Done in {time.time() - t0:.0f}s")
                 except Exception as e:
                     log.exception("Failed: %s", item["path"])

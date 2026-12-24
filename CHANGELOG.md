@@ -1,11 +1,14 @@
 # Changelog
 
-## New in 0.6.0: BPM and key
+## New in 0.6.0: BPM, key and MIDI
 - **Every song you add gets its BPM and key,** shown as a Camelot code with the key's name (8A, A minor). It listens to 90 seconds from the middle of the song, on your own computer. Turn it off, or pick how the key looks, in **Settings**.
 - **Click them to correct them:** halve or double the BPM, tap along to the beat, or pick another key.
 - **"Check key"** means it is only a guess. The usual mix-up is a minor key and the major key with the same number (8A and 8B).
 - **Saved inside the stems** as BPM and key tags, for DJ programs that read tags from WAV files. A "Check key" guess is saved once you confirm it. Your own songs are never changed, and stems you made earlier only change when you press Save.
 - **Sort the queue** by BPM or key. Songs are still split in the order you added them.
+- **MIDI from your stems.** Under **Stems**, choose Bass, Piano, Guitar or Vocals, and the notes are saved as `<Track name> - Bass.mid` next to the stem, at the song's BPM. Nothing is chosen at first.
+- **The MIDI button** on a finished song shows the notes and plays them. Choose **Fewer**, **Normal** or **More** notes, or make MIDI from a stem you already have.
+- MIDI follows the stem, so sound that leaked in from another instrument brings wrong notes with it. Guitar and piano have that most. A MIDI file you changed in another program is never written over.
 - The first start after this update installs the splitting engine again (about 3 GB).
 
 ## New in 0.5.1: Steadier on a Mac

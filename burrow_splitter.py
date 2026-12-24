@@ -32,6 +32,10 @@ def stem_path(out_dir: Path, track: str, stem: str) -> Path:
     return Path(out_dir) / track / f"{track} - {stem}.wav"
 
 
+def midi_path(out_dir: Path, track: str, stem: str) -> Path:
+    return Path(out_dir) / track / f"{track} - {stem}.mid"
+
+
 def is_done(out_dir: Path, track: str, stems=STEMS) -> bool:
     return all(stem_path(out_dir, track, s).exists() for s in stems)
 

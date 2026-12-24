@@ -18,6 +18,8 @@ $("ekey").innerHTML = '<option value="">None</option>' + byCode.map(([id, k]) =>
 const rank = Object.fromEntries(byCode.map(([id], i) => [id, i]));
 const SORT = { bpm: (x) => x.bpm ?? 999, key: (x) => rank[x.key] ?? 999 };
 
+const MIDI = ["Bass", "Piano", "Guitar", "Vocals"]; // the same as STEMS in stem_notes.py
+
 // Python sends the whole state several times a second while it splits. Redrawing only what changed keeps focus and the wave outline steady.
 const shown = new WeakMap();
 function put(el, html) {
@@ -61,6 +63,13 @@ window.ui = {
       b.setAttribute("aria-pressed", String(state.settings.stems.includes(b.dataset.s)));
       b.disabled = state.running;
     }
+    put($("midistems"), MIDI.map((s) => `<button class="bu-chip p-${s}" data-m="${s}"><i></i>${s}</button>`).join(""));
+    for (const b of $("midistems").children) {
+      const saved = state.settings.stems.includes(b.dataset.m);
+      b.setAttribute("aria-pressed", String(saved && state.settings.midi.includes(b.dataset.m)));
+      b.disabled = state.running || !saved;
+      b.title = saved ? "" : `Pick ${b.dataset.m} under Stems first`;
+    }
     $("outpath").textContent = state.settings.output;
 
     const by = SORT[$("sort").value];
@@ -89,12 +98,12 @@ window.ui = {
 
 function row(x) {
   const acts = [];
-  if (x.status === "done") acts.push(`<button class="bu-btn2 s" data-a="open" data-id="${x.id}">Open</button>`, `<button class="bu-btn2 s" data-a="redo" data-id="${x.id}">Redo</button>`);
+  if (x.status === "done") acts.push(`<button class="bu-btn2 s" data-a="open" data-id="${x.id}">Open</button>`, `<button class="bu-btn2 s" data-a="midi" data-id="${x.id}">MIDI</button>`, `<button class="bu-btn2 s" data-a="redo" data-id="${x.id}">Redo</button>`);
   if (x.status === "failed") acts.push(`<button class="bu-btn2 s" data-a="redo" data-id="${x.id}">Retry</button>`, `<button class="bu-btn2 s" data-a="open_log">Details</button>`);
   if (x.status !== "working") acts.push(`<button class="bu-btn2 s" data-a="remove" data-id="${x.id}" title="Remove" aria-label="Remove">✕</button>`);
   const bar = x.status === "working" ? `<span class="bu-meter"><i style="width:${x.pct}%"></i></span><span class="pct">${x.pct}%</span>` : "";
   return `<span class="nm" title="${esc(x.path)}">${esc(x.name)}</span>
-    <span class="st">${bar}<span>${esc(x.label)}</span></span>${tempo(x)}<span class="acts">${acts.join("")}</span>`;
+    <span class="st">${bar}<span>${esc(x.label)}${x.status === "done" && x.midi.length ? ` · MIDI from ${x.midi.join(", ")}` : ""}</span></span>${tempo(x)}<span class="acts">${acts.join("")}</span>`;
 }
 
 function tempo(x) {
@@ -155,6 +164,11 @@ document.addEventListener("click", (e) => {
     if (on.size) pywebview.api.set_stems([...on]);
   } else if (b.dataset.e) {
     EDIT[b.dataset.e]();
+  } else if (b.dataset.m) {
+    const on = S.settings.midi;
+    pywebview.api.set_midi(on.includes(b.dataset.m) ? on.filter((s) => s !== b.dataset.m) : [...on, b.dataset.m]);
+  } else if (b.dataset.a === "midi") {
+    openMidi(Number(b.dataset.id));
   } else if (b.dataset.a === "edit") {
     openEditor(Number(b.dataset.id));
   } else if (b.dataset.a) {

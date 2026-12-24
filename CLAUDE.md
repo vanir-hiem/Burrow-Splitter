@@ -8,7 +8,7 @@ details (names, paths with real usernames, hostnames, track libraries).
 - Setup: `setup_mac.command` / `setup_windows.bat` (uv makes `.venv` with Python 3.12, `--torch-backend auto` picks CUDA when present).
   By hand: `uv venv --python 3.12 .venv && uv pip install --python .venv -r requirements.txt`.
 - Window: `.venv/bin/python burrow_splitter_gui.py`. Command line: `python burrow_splitter.py <input> -o <output> [--stems Vocals,Drums] [--redo]`.
-- `python -m unittest discover tests` covers the look settings, updates, the Mac fixes and BPM and key (with a stand-in engine) only. Four tests need numpy, so run it with the engine's Python too. Check any other change by splitting a short clip with the command line, then opening the window and splitting from there.
+- `python -m unittest discover tests` covers the look settings, updates, the Mac fixes and BPM, key and MIDI (with a stand-in engine) only. Some tests need numpy, so run it with the engine's Python too. Check any other change by splitting a short clip with the command line, then opening the window and splitting from there.
 - Headless Linux: the window needs `pywebview[qt]` and runs under `xvfb-run`. The page alone can be previewed by opening `ui/index.html` and calling `ui.render(state)` with a sample state.
 
 ## Where things go
@@ -20,6 +20,8 @@ details (names, paths with real usernames, hostnames, track libraries).
   Python (`pywebviewFullPath`), not in the page.
 - `song_info.py`: BPM (Beat This, `small0` model) and key (note strengths against the Krumhansl profiles), always on the processor so it can run next to a split. Also the ID3 tags inside the stems, written by hand
   because the usual library is GPL. DJ programs keep cue points in the same block, so `write_tags` copies every other frame over. An unsure key is never written until someone confirms it.
+- `stem_notes.py`: notes from a stem (Spotify's Basic Pitch model in `basic_pitch/`, run with onnxruntime; the `basic-pitch` package itself doesn't install here) and the MIDI files. The strictness levels differ for one-note stems and chords.
+  Each file carries a checksum, so one that was changed in another program is recognised and never written over. `ui/midi.js` draws and plays the notes.
 - `updates.py`: looks for and installs new versions (standard library only). Any new `.py` file the window needs also goes in `launcher/burrow_splitter.spec`.
 - `ui/`: the page (plain HTML, CSS, JS). Calls Python through `pywebview.api.<method>`. `style.css` is layout only.
 - `ui/burrow-ui/`: an unchanged copy of the shared look, [burrow-ui](https://github.com/vanir-hiem/burrow-ui). Never edit it here; its README says how to update it.

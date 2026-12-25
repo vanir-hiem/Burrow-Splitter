@@ -9,7 +9,8 @@ import traceback
 
 import bootstrap as b
 
-BG, CARD, INK, MUTED, ACCENT = "#1c1512", "#2c221d", "#f6ead8", "#bfae98", "#e0a35a"
+BG, SEL, INK, MUTED, ACCENT, BAD = "#1c1512", "#302922", "#f6ead8", "#c2b19b", "#e0a35a", "#ef8a7f"  # the look Burrow in ui/burrow-ui
+READ, FONT = "Georgia", "Verdana"  # Tk can't load the app's own typefaces: these are what the look falls back to
 
 
 def run_console(setup_only: bool) -> int:
@@ -33,22 +34,26 @@ def run_window() -> int:
     root = tk.Tk()
     root.title(b.APP)
     root.configure(bg=BG)
-    root.geometry("520x290")
+    root.geometry("580x290")
     root.resizable(False, False)
-    tk.Label(root, text="Setting up Burrow Splitter", bg=BG, fg=ACCENT, font=("Segoe UI", 17, "bold")).pack(anchor="w", padx=24, pady=(22, 2))
-    tk.Label(root, text="This happens once. It downloads about 3 GB, so it can take 5 to 15 minutes.\nYou can leave this window open and do something else.",
-             bg=BG, fg=INK, font=("Segoe UI", 10), justify="left", wraplength=472).pack(anchor="w", padx=24)
+    tk.Label(root, text="Setting up Burrow Splitter", bg=BG, fg=INK, font=(READ, 17)).pack(anchor="w", padx=24, pady=(22, 2))
+    tk.Label(root, text="This happens once. It downloads about 3 GB, so it can take 5 to 15 minutes.", bg=BG, fg=INK, font=(FONT, 9)).pack(anchor="w", padx=24)
+    tk.Label(root, text="You can leave this window open and do something else.", bg=BG, fg=MUTED, font=(FONT, 9)).pack(anchor="w", padx=24)
     style = ttk.Style(root)
     style.theme_use("clam")
-    style.configure("Burrow.Horizontal.TProgressbar", troughcolor=CARD, background=ACCENT, bordercolor=CARD, lightcolor=ACCENT, darkcolor=ACCENT)
-    bar = ttk.Progressbar(root, mode="indeterminate", length=470, style="Burrow.Horizontal.TProgressbar")
+    style.configure("Burrow.Horizontal.TProgressbar", troughcolor=SEL, background=ACCENT, bordercolor=SEL, lightcolor=ACCENT, darkcolor=ACCENT)
+    bar = ttk.Progressbar(root, mode="indeterminate", length=530, style="Burrow.Horizontal.TProgressbar")
     bar.pack(padx=24, pady=(18, 8))
     bar.start(14)
     status = tk.StringVar(value="Starting...")
-    tk.Label(root, textvariable=status, bg=BG, fg=INK, font=("Segoe UI", 10, "bold"), anchor="w", justify="left", wraplength=470).pack(anchor="w", padx=24)
+    line = tk.Frame(root, bg=BG)
+    line.pack(anchor="w", padx=24)
+    stopped = tk.Label(line, text="\u25c6", bg=BG, fg=BAD, font=(FONT, 9))  # the same mark as a failed song has
+    words = tk.Label(line, textvariable=status, bg=BG, fg=INK, font=(FONT, 9), anchor="w", justify="left", wraplength=510)
+    words.pack(side="left")
     detail = tk.StringVar(value="")
-    tk.Label(root, textvariable=detail, bg=BG, fg=MUTED, font=("Consolas", 8), anchor="w", justify="left", wraplength=470).pack(anchor="w", padx=24, pady=(4, 0))
-    btn = tk.Button(root, text="Try again", bg=ACCENT, fg="#2a1a0e", relief="flat", padx=14, pady=4)
+    tk.Label(root, textvariable=detail, bg=BG, fg=MUTED, font=(FONT, 8), anchor="w", justify="left", wraplength=532).pack(anchor="w", padx=24, pady=(4, 0))
+    btn = tk.Button(root, text="Try again", bg=ACCENT, fg="#24160a", font=(FONT, 9, "bold"), relief="flat", padx=14, pady=4)
     result = {}
 
     def say(msg: str):
@@ -69,6 +74,7 @@ def run_window() -> int:
 
             def fail():
                 bar.stop()
+                stopped.pack(side="left", anchor="n", padx=(0, 6), before=words)
                 status.set("Setup didn't finish. Check your internet connection and press Try again.")
                 detail.set(msg[-600:] + "\n\nDetails: " + str(data / "setup.log"))
                 btn.pack(anchor="w", padx=24, pady=10)
@@ -76,6 +82,7 @@ def run_window() -> int:
 
     def again():
         btn.pack_forget()
+        stopped.pack_forget()
         bar.start(14)
         status.set("Starting...")
         detail.set("")

@@ -1,5 +1,13 @@
 # Changelog
 
+## New in 0.7.0: A calmer look
+- **The new Burrow look.** No boxes around everything and no pills: the page opens with a sentence that says how things stand, and the stems, the folder and the queue are plain rows under it. New typefaces come with the app.
+- **Drop anywhere.** The whole window takes tracks and folders, so the drop box is gone.
+- **Stems and MIDI are tick boxes,** and every song has a mark that shows whether it waits, works, is done or failed. Songs you add, remove or sort move to their place.
+- **Two new looks, Burrow and Daylight.** A new install opens in Burrow with the magnetic pull off. Already have it? Your look, colour and other choices stay as they are.
+- **Settings: "No movement"** stops everything that moves, and **"The thread's colour"** is the line under the stem you are looking at in the MIDI window. It replaces the outline's colour. Black and the old cyan now follow the look, because the line could not be seen on some looks.
+- **Gone:** the outline around what you point at, and its wave.
+
 ## New in 0.6.0: BPM, key and MIDI
 - **Every song you add gets its BPM and key,** shown as a Camelot code with the key's name (8A, A minor). It listens to 90 seconds from the middle of the song, on your own computer. Turn it off, or pick how the key looks, in **Settings**.
 - **Click them to correct them:** halve or double the BPM, tap along to the beat, or pick another key.

@@ -1,5 +1,8 @@
 # Changelog
 
+## New in 0.8.1: Your desktop stays yours
+- **Fixed:** updating from inside the app no longer puts a new icon on your desktop. Only a first install adds one, so an icon you moved or deleted stays that way.
+
 ## New in 0.8.0: Colour behind Glass
 - **Glass has colour.** It lies over a gradient you pick in **Settings**: Aurora, Sunset or Tide.
 - **Clear glass** lets more of that colour through.

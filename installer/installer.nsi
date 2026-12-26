@@ -28,6 +28,10 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_LANGUAGE "English"
 
 Section "Install"
+  ; An update leaves the desktop alone: only a first install adds the icon, so one that was moved or deleted stays that way.
+  StrCpy $R9 "first"
+  IfFileExists "$INSTDIR\${EXE}" 0 +2
+  StrCpy $R9 "update"
   nsExec::Exec 'taskkill /IM "${EXE}" /F'
   Sleep 500
   ; The window runs in Python, not in ${EXE}: when it updates itself it may need a few seconds to close and let go of these files.
@@ -47,6 +51,7 @@ Section "Install"
   CreateDirectory "$SMPROGRAMS\Burrow Splitter"
   CreateShortcut "$SMPROGRAMS\Burrow Splitter\Burrow Splitter.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\icon.ico"
   CreateShortcut "$SMPROGRAMS\Burrow Splitter\Uninstall Burrow Splitter.lnk" "$INSTDIR\Uninstall Burrow Splitter.exe"
+  StrCmp $R9 "update" +2
   CreateShortcut "$DESKTOP\Burrow Splitter.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\icon.ico"
   WriteRegStr HKCU "Software\BurrowSplitter" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayName" "${APPNAME}"

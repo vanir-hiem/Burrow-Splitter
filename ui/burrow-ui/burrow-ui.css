@@ -87,15 +87,17 @@
   --bu-side-float:var(--bu-side-well);--bu-side-faint:var(--bu-side-muted);--bu-side-hover:rgba(255,255,255,.05);--bu-side-here:var(--bu-side-here-fit,var(--bu-here-set,#ffd257));--bu-side-ok:#7fca8a;--bu-side-warn:#e6b85c;--bu-side-bad:#f1938a;
 }
 :root[data-bu-skin=glass]{
-  --bu-page:rgba(14,12,22,.82);--bu-side:rgba(0,0,0,.22);--bu-card:#2a2531;--bu-well:rgba(0,0,0,.28);--bu-sel:rgba(255,255,255,.11);--bu-float:#2a2531;
-  --bu-line:rgba(255,255,255,.12);--bu-edge:rgba(255,255,255,.34);--bu-hover:rgba(255,255,255,.06);--bu-ink:#f5f3ff;--bu-muted:#d4cfe0;--bu-faint:#c6c0d3;
-  --bu-accent:#e0a35a;--bu-breath:.82;--bu-main:#e0a35a;--bu-main-line:#e0a35a;--bu-on:#24160a;
+  --bu-page:linear-gradient(rgba(14,12,22,.36),rgba(14,12,22,.36)),var(--bu-glass);--bu-side:rgba(0,0,0,.22);--bu-card:#2a2531;--bu-well:rgba(0,0,0,.28);--bu-sel:rgba(255,255,255,.09);--bu-float:#2a2531;
+  --bu-line:rgba(255,255,255,.12);--bu-edge:rgba(255,255,255,.34);--bu-hover:rgba(255,255,255,.06);--bu-ink:#f8f6ff;--bu-muted:#e4e0ed;--bu-faint:#d5d0e0;
+  --bu-accent:#f0bf80;--bu-breath:.94;--bu-main:#e0a35a;--bu-main-line:#e0a35a;--bu-on:#24160a;
+  --bu-ok:#a3deac;--bu-warn:#f0cd85;--bu-bad:#ffb5ab;--bu-here-own:#8fe3d6; /* lighter than elsewhere: they lie on colour */
 }
-/* Glass draws its own backdrop. An app whose window really is see-through adds data-bu-see-through to <html>. */
-:root[data-bu-skin=glass]:not([data-bu-see-through]){
-  background:linear-gradient(160deg,#2c2a3a,#1d1a26);
-  background-attachment:fixed;
-}
+/* Glass is one sheet over a gradient the owner picks, with a lighter tint if they like. setGlass() puts both on <html>.
+   A button with data-bu-glass shows its own. The quiet words stay readable on the brightest colour of each: npm test */
+:root[data-bu-skin=glass][data-bu-clear]{--bu-page:linear-gradient(rgba(14,12,22,.24),rgba(14,12,22,.24)),var(--bu-glass);}
+:root,[data-bu-glass=aurora]{--bu-glass:radial-gradient(65% 75% at 8% 4%,#6a35c0,transparent),radial-gradient(60% 70% at 92% 12%,#0c6680,transparent),radial-gradient(75% 65% at 68% 104%,#12705a,transparent),linear-gradient(160deg,#241f66,#103048);}
+[data-bu-glass=sunset]{--bu-glass:radial-gradient(65% 75% at 6% 6%,#6c2f9c,transparent),radial-gradient(65% 75% at 94% 10%,#a12d62,transparent),radial-gradient(80% 65% at 62% 106%,#944a1c,transparent),linear-gradient(160deg,#43195c,#5a1f36);}
+[data-bu-glass=tide]{--bu-glass:radial-gradient(65% 75% at 8% 6%,#1a5cb8,transparent),radial-gradient(60% 75% at 94% 14%,#4a44bc,transparent),radial-gradient(80% 65% at 60% 106%,#0b6a78,transparent),linear-gradient(160deg,#10336e,#0c3f58);}
 
 /* ---- parts. Four shapes, four jobs: a button does something, plain words go somewhere, a box or switch chooses, a mark tells.
    Content is never boxed: a section is space and a rule, a list is rows. Only what floats has an edge on every side ---- */
@@ -228,6 +230,7 @@ textarea.bu-field{height:auto;padding:8px 10px;resize:vertical}
 /* each button gives its colour as its own background; one that gives none shows the look's own thread colour */
 .bu-swatches{display:flex;flex-wrap:wrap;gap:8px}
 .bu-swatches>button{width:26px;height:26px;padding:0;border:2px solid transparent;border-radius:6px;background:var(--bu-here-own);cursor:pointer}
+.bu-swatches>[data-bu-glass]{width:64px;height:40px;background:var(--bu-glass);background-origin:border-box}
 .bu-swatches>[aria-pressed=true]{border-color:var(--bu-ink);transform:scale(1.12)}
 
 /* a fold: bu-head is the button and says aria-expanded, bu-body comes right after it and holds one element */

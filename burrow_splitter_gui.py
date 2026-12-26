@@ -23,8 +23,9 @@ import updates
 HERE = Path(__file__).resolve().parent
 SETTINGS = Path(os.environ.get("BURROW_SPLITTER_HOME") or HERE) / "settings.json"  # see BURROW_SPLITTER_HOME in burrow_splitter.py
 SKINS = ("burrow", "daylight", "classic", "dark", "sunrise", "lilac", "dusk", "midnight", "glass", "paper", "notebook")  # the names in ui/burrow-ui/burrow-ui.js
+BACKS = ("aurora", "sunset", "tide")  # what lies behind Glass, also from burrow-ui.js
 COLOURS = ("", "#54c7ec", "#ffb347", "#c78bff", "#ff7a90", "#ff4fd8", "#7dff6a")  # the thread's; "" is the look's own. The names are in ui/app.js
-LOOK = {"look": SKINS, "calm": (False, True), "magnetic": (True, False), "waveColor": COLOURS,
+LOOK = {"look": SKINS, "glassBack": BACKS, "glassClear": (False, True), "calm": (False, True), "magnetic": (True, False), "waveColor": COLOURS,
         "listen": (True, False), "keys": ("both", "camelot", "name")}  # each setting in the Settings pop-up and what it may be; the first is the default
 VERSION = (HERE / "VERSION").read_text().strip()
 UPDATES = SETTINGS.parent / "updates"

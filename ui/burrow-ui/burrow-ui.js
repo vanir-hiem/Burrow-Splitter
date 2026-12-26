@@ -2,7 +2,9 @@
 // Everything that moves shows what just changed. Text is never scaled or tilted, because that blurs it.
 (function (root) {
   const SKINS = { burrow: 'Burrow', daylight: 'Daylight', classic: 'Burrow Classic', dark: 'Dark', sunrise: 'Sunrise', lilac: 'Lilac', dusk: 'Dusk', midnight: 'Midnight', glass: 'Glass', paper: 'Paper', notebook: 'Notebook' };
+  const BACKS = { aurora: 'Aurora', sunset: 'Sunset', tide: 'Tide' }; // the gradients behind Glass
   const NAV = '[data-bu-nav]', HERE = '[aria-selected=true],[aria-current]:not([aria-current=false])';
+  const LOOK = ['data-bu-skin', 'data-bu-glass', 'data-bu-clear']; // on <html>: the colours change with these
   const PARTS = ':is(.bu-btn,.bu-btn2,.bu-btn3,.bu-tab):not(:disabled)';
   const STILL = '[data-bu-still],dialog,[popover]'; // nothing in these leans
   const EASE = 'cubic-bezier(.2,.8,.2,1)', SPRING = 'cubic-bezier(.3,1.35,.45,1)'; // --bu-out and --bu-spring in the css
@@ -15,6 +17,12 @@
     if (!Object.hasOwn(SKINS, id)) id = 'classic';
     document.documentElement.dataset.buSkin = id;
     return id;
+  }
+  function setGlass(back, clear) { // what lies behind Glass, and its lighter tint. The other looks don't show it
+    if (!Object.hasOwn(BACKS, back)) back = 'aurora';
+    document.documentElement.dataset.buGlass = back;
+    document.documentElement.toggleAttribute('data-bu-clear', !!clear);
+    return back;
   }
   // '#3ef0ff' was every app's default before 1.0, and black cannot be seen on a dark look: both now mean the look's own colour
   function readColour(value) {
@@ -52,7 +60,7 @@
       const read = (name) => { probe.style.color = `var(--bu-${name})`; return getComputedStyle(probe).color.match(/[\d.]+/g).map(Number); };
       // a page an app made transparent shows the app's own backdrop, and a gradient may name no #colour: the card stands for both
       const own = page.includes('gradient') ? page.match(/#\w{6}/g)?.map(rgb) : [read('page')].filter((c) => c[3] !== 0);
-      const pages = (own?.length ? own : [read('card')]).map((c) => over(c, [255, 255, 255])); // see-through Glass at its worst
+      const pages = (own?.length ? own : [read('card')]).map((c) => over(c, [255, 255, 255])); // a see-through page at its worst. The tint over Glass only darkens, so it is left out
       const on = (names, under) => names.map((n) => over(read(n), under));
       css.setProperty('--bu-here-fit', seenOn(opt.colour, pages.flatMap((p) => [p, ...on(['card', 'float', 'well', 'sel'], p)])));
       css.setProperty('--bu-side-here-fit', seenOn(opt.colour, pages.flatMap((p) => { const [bar] = on(['side'], p); return [bar, ...on(['side-sel'], bar)]; })));
@@ -234,7 +242,7 @@
     let raf = 0, sized = new Set();
     const sizes = new ResizeObserver((list) => new Set(list.map((r) => r.target.closest(NAV))).forEach((nav) => thread(nav))); // in this very frame, so the thread stays on an item that a fold is moving
     const changes = new MutationObserver((list) => {
-      if (list.some((r) => r.attributeName === 'data-bu-skin' && r.target === html)) fit();
+      if (list.some((r) => r.target === html && LOOK.includes(r.attributeName))) fit();
       if (!raf) raf = requestAnimationFrame(look);
     });
     function look() {
@@ -247,7 +255,7 @@
       sized = next;
       changes.takeRecords(); // what was added just now is no reason to look again
     }
-    changes.observe(document, { subtree: true, childList: true, attributeFilter: ['aria-current', 'aria-selected', 'data-bu-skin'] });
+    changes.observe(document, { subtree: true, childList: true, attributeFilter: ['aria-current', 'aria-selected', ...LOOK] });
     matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', fit);
 
     // an Enter that moved the focus is used up: still on its way or held down, it would press what has the focus now
@@ -298,5 +306,5 @@
     sync(); look();
   }
 
-  root.BurrowUI = Object.assign(root.BurrowUI || {}, { SKINS, setSkin, readColour, start, set, thread, fold, detail, message, leave, enter, glide });
+  root.BurrowUI = Object.assign(root.BurrowUI || {}, { SKINS, BACKS, setSkin, setGlass, readColour, start, set, thread, fold, detail, message, leave, enter, glide });
 })(globalThis);

@@ -1,5 +1,10 @@
 # Changelog
 
+## New in 0.8.0: Colour behind Glass
+- **Glass has colour.** It lies over a gradient you pick in **Settings**: Aurora, Sunset or Tide.
+- **Clear glass** lets more of that colour through.
+- Small print and marks in Glass are lighter, so they read easier.
+
 ## New in 0.7.0: A calmer look
 - **The new Burrow look.** No boxes around everything and no pills: the page opens with a sentence that says how things stand, and the stems, the folder and the queue are plain rows under it. New typefaces come with the app.
 - **Drop anywhere.** The whole window takes tracks and folders, so the drop box is gone.

@@ -31,6 +31,7 @@ class Look(unittest.TestCase):
     def test_skins_and_colours_match_the_page(self):
         js = (ROOT / "ui/burrow-ui/burrow-ui.js").read_text(encoding="utf-8")
         self.assertEqual(tuple(re.findall(r"(\w+): '", re.search(r"SKINS = \{(.*?)\}", js)[1])), gui.SKINS)
+        self.assertEqual(tuple(re.findall(r"(\w+): '", re.search(r"BACKS = \{(.*?)\}", js)[1])), gui.BACKS)
         app = (ROOT / "ui/app.js").read_text(encoding="utf-8")
         self.assertEqual(tuple(re.findall(r'"(#\w+|)":', re.search(r"COLOURS = \{(.*?)\}", app)[1])), gui.COLOURS)
 
@@ -63,9 +64,9 @@ class Look(unittest.TestCase):
         saved = {"output": "X", "stems": ["Vocals"], "midi": ["Bass"], "look": "sunrise", "wave": False, "ripple": True,
                  "magnetic": True, "waveColor": "#ff4fd8", "listen": False, "keys": "name"}
         self.file.write_text(json.dumps(saved))
-        self.assertEqual(gui.load_settings(), {**saved, "calm": False})
+        self.assertEqual(gui.load_settings(), {**saved, "calm": False, "glassBack": "aurora", "glassClear": False})
         gui.Api().set_look({"keys": "both"})
-        self.assertEqual(json.loads(self.file.read_text()), {**saved, "calm": False, "keys": "both"})
+        self.assertEqual(json.loads(self.file.read_text()), {**saved, "calm": False, "glassBack": "aurora", "glassClear": False, "keys": "both"})
 
     def test_older_settings_keep_what_they_had(self):
         self.file.write_text(json.dumps({"output": "X"}))
@@ -76,10 +77,11 @@ class Look(unittest.TestCase):
         self.assertEqual((s["look"], s["output"], s["stems"]), ("glass", "X", ["Vocals"]))
 
     def test_choices_are_saved_and_unknown_values_ignored(self):
-        gui.Api().set_look({"look": "dusk", "calm": True, "waveColor": "#ff4fd8"})
-        gui.Api().set_look({"look": "nope", "waveColor": "red", "output": "Y"})
+        gui.Api().set_look({"look": "dusk", "calm": True, "waveColor": "#ff4fd8", "glassBack": "tide", "glassClear": True})
+        gui.Api().set_look({"look": "nope", "glassBack": "nope", "waveColor": "red", "output": "Y"})
         s = gui.load_settings()
         self.assertEqual((s["look"], s["calm"], s["waveColor"]), ("dusk", True, "#ff4fd8"))
+        self.assertEqual((s["glassBack"], s["glassClear"]), ("tide", True))
         self.assertNotEqual(s["output"], "Y")
 
 

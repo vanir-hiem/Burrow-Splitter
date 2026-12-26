@@ -5,6 +5,7 @@ let S = null;
 
 const COLOURS = { "": "The look's own", "#54c7ec": "Blue", "#ffb347": "Amber", "#c78bff": "Violet", "#ff7a90": "Rose", "#ff4fd8": "Pink", "#7dff6a": "Lime" };
 $("skin").innerHTML = Object.entries(BurrowUI.SKINS).map(([id, name]) => `<label class="bu-check"><input type="radio" name="skin" value="${id}"><span>${name}</span></label>`).join("");
+$("glassBack").innerHTML = Object.entries(BurrowUI.BACKS).map(([id, name]) => `<button data-bu-glass="${id}" title="${name}" aria-label="${name}"></button>`).join("");
 $("colours").innerHTML = Object.entries(COLOURS).map(([c, name]) => `<button data-c="${c}" title="${name}" aria-label="${name}"${c && ` style="background:${c}"`}></button>`).join("");
 
 // Keys arrive as "Am" or "Bb". A minor key has the same Camelot number as the major key three notes up: A minor is 8A, C major is 8B.
@@ -29,8 +30,12 @@ function put(el, html) {
 window.ui = {
   render(state) {
     S = state;
-    const { look, calm, magnetic, waveColor, listen, keys } = state.settings;
+    const { look, glassBack, glassClear, calm, magnetic, waveColor, listen, keys } = state.settings;
     document.querySelector(`#skin [value="${BurrowUI.setSkin(look)}"]`).checked = true;
+    $("glass").hidden = look !== "glass";
+    $("glassClear").checked = glassClear;
+    BurrowUI.setGlass(glassBack, glassClear);
+    for (const b of $("glassBack").children) b.setAttribute("aria-pressed", String(b.dataset.buGlass === glassBack));
     $("listen").checked = listen;
     $("keys").value = keys;
     $("calm").checked = calm;
@@ -176,6 +181,8 @@ document.addEventListener("click", (e) => {
     pywebview.api.install_update();
   } else if (b.id === "upcheck") {
     pywebview.api.check_update();
+  } else if (b.dataset.buGlass) {
+    pywebview.api.set_look({ glassBack: b.dataset.buGlass });
   } else if ("c" in b.dataset) {
     pywebview.api.set_look({ waveColor: b.dataset.c });
   } else if (b.dataset.e) {
@@ -204,7 +211,7 @@ $("skin").addEventListener("change", (e) => pywebview.api.set_look({ look: e.tar
 $("keys").addEventListener("change", (e) => pywebview.api.set_look({ keys: e.target.value }));
 $("sort").addEventListener("change", () => ui.render(S));
 $("ebpm").addEventListener("keydown", (e) => e.key === "Enter" && EDIT.save());
-for (const id of ["listen", "calm", "magnetic"]) $(id).addEventListener("change", (e) => pywebview.api.set_look({ [id]: e.target.checked }));
+for (const id of ["listen", "calm", "magnetic", "glassClear"]) $(id).addEventListener("change", (e) => pywebview.api.set_look({ [id]: e.target.checked }));
 
 BurrowUI.start();
 

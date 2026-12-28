@@ -47,11 +47,11 @@
   --bu-page:#151617;--bu-side:#1b1c1e;--bu-card:#222325;--bu-well:#171819;--bu-sel:#2c2d2f;--bu-float:#222325;
   --bu-line:#2f3133;--bu-edge:#535558;--bu-ink:#dfe0e1;--bu-muted:#a3a5aa;--bu-on:#1a1b1c;
 }
-:root[data-bu-skin=sunrise]{
+:root[data-bu-skin=sunrise]{ /* plum words on a dawn sky: orange ones could not be read on it */
   color-scheme:light;
-  --bu-page:linear-gradient(160deg,#fff7ec 0%,#ffe6d2 55%,#ffd3c0 100%);--bu-side:rgba(255,240,226,.55);--bu-card:#fcf9f6;--bu-well:#f8ede6;--bu-sel:#edd2c3;--bu-float:#fcf9f6;
-  --bu-line:#eccebd;--bu-edge:#bb8e73;--bu-ink:#391f11;--bu-muted:#84451f;
-  --bu-accent:#915716;--bu-breath:.85;--bu-main:#915716;--bu-main-line:#915716;--bu-on:#f9f0ea;
+  --bu-page:linear-gradient(160deg,#fffaf2 0%,#ffeddc 52%,#fbdcdf 100%);--bu-side:rgba(255,250,244,.55);--bu-card:#fffcf9;--bu-well:#fbf0ea;--bu-sel:#f2d5d8;--bu-float:#fffcf9;
+  --bu-line:#e6cccb;--bu-edge:#a07f8c;--bu-ink:#2a1729;--bu-muted:#5a3f52;
+  --bu-accent:#8a2f62;--bu-breath:.85;--bu-main:#8a2f62;--bu-main-line:#8a2f62;--bu-on:#fff6f4;
 }
 :root[data-bu-skin=lilac]{
   color-scheme:light;
@@ -98,6 +98,11 @@
 :root,[data-bu-glass=aurora]{--bu-glass:radial-gradient(65% 75% at 8% 4%,#6a35c0,transparent),radial-gradient(60% 70% at 92% 12%,#0c6680,transparent),radial-gradient(75% 65% at 68% 104%,#12705a,transparent),linear-gradient(160deg,#241f66,#103048);}
 [data-bu-glass=sunset]{--bu-glass:radial-gradient(65% 75% at 6% 6%,#6c2f9c,transparent),radial-gradient(65% 75% at 94% 10%,#a12d62,transparent),radial-gradient(80% 65% at 62% 106%,#944a1c,transparent),linear-gradient(160deg,#43195c,#5a1f36);}
 [data-bu-glass=tide]{--bu-glass:radial-gradient(65% 75% at 8% 6%,#1a5cb8,transparent),radial-gradient(60% 75% at 94% 14%,#4a44bc,transparent),radial-gradient(80% 65% at 60% 106%,#0b6a78,transparent),linear-gradient(160deg,#10336e,#0c3f58);}
+/* the dark ones: two near black, two grey with a neon edge */
+[data-bu-glass=noir]{--bu-glass:radial-gradient(60% 70% at 16% 12%,#383b44,transparent),radial-gradient(50% 65% at 86% 24%,#22252d,transparent),radial-gradient(70% 60% at 62% 98%,#2c2e35,transparent),linear-gradient(160deg,#0c0c0f,#050506);}
+[data-bu-glass=ember]{--bu-glass:radial-gradient(50% 60% at 14% 10%,#2c1f3a,transparent),radial-gradient(50% 60% at 88% 18%,#26151a,transparent),radial-gradient(65% 55% at 64% 98%,#7a2812,transparent),linear-gradient(160deg,#0e0b10,#080607);}
+[data-bu-glass=neon]{--bu-glass:radial-gradient(42% 56% at 14% 12%,#990f84 6%,transparent),radial-gradient(42% 58% at 88% 18%,#086878 6%,transparent),radial-gradient(52% 46% at 56% 98%,#4d2fb5,transparent),linear-gradient(160deg,#3b3e46,#282a30);}
+[data-bu-glass=volt]{--bu-glass:radial-gradient(42% 56% at 14% 14%,#0f6b2c 6%,transparent),radial-gradient(42% 58% at 88% 16%,#1449b4 6%,transparent),radial-gradient(50% 44% at 60% 98%,#4a6a08,transparent),linear-gradient(160deg,#3d4046,#2a2c31);}
 
 /* ---- parts. Four shapes, four jobs: a button does something, plain words go somewhere, a box or switch chooses, a mark tells.
    Content is never boxed: a section is space and a rule, a list is rows. Only what floats has an edge on every side ---- */
@@ -223,6 +228,18 @@ body{margin:0;min-height:100vh;background:var(--bu-page);background-attachment:f
 .bu-field{height:32px;min-width:0;padding:0 10px;border:1px solid var(--bu-edge);border-radius:var(--bu-r-field);background:var(--bu-well);color:var(--bu-ink);font:inherit}
 .bu-field::placeholder{color:var(--bu-faint);opacity:1}
 select.bu-field{padding:0 6px}
+/* bu-pick: a drop-down list drawn like a menu. An older browser shows its own list */
+@supports (appearance:base-select){
+  .bu-pick,.bu-pick::picker(select){appearance:base-select}
+  select.bu-pick{align-items:center;min-width:190px;padding:0 12px;cursor:pointer}
+  .bu-pick::picker-icon{content:"";flex:none;width:6px;height:6px;margin-left:auto;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+  .bu-pick:open::picker-icon{transform:translateY(2px) rotate(225deg)}
+  .bu-pick::picker(select){box-sizing:border-box;margin:6px 0;padding:6px;background:var(--bu-float);color:var(--bu-ink);border:1px solid var(--bu-edge);border-radius:var(--bu-r);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+  select.bu-pick option{gap:10px;padding:7px 10px;border-radius:4px;background:none;outline-offset:-2px;cursor:pointer}
+  select.bu-pick option:is(:hover,:focus){background:var(--bu-hover)}
+  select.bu-pick option:checked{background:var(--bu-sel)}
+  .bu-pick option::checkmark{content:"";order:1;flex:none;width:9px;height:5px;margin-left:auto;border:solid var(--bu-accent);border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg)}
+}
 select.bu-field option{background:var(--bu-float);color:var(--bu-ink)}
 textarea.bu-field{height:auto;padding:8px 10px;resize:vertical}
 .bu-meter{height:4px;background:var(--bu-sel);overflow:hidden}
@@ -294,7 +311,15 @@ textarea.bu-field{height:auto;padding:8px 10px;resize:vertical}
    Words are never scaled or tilted. burrow-ui.js adds bu-pull and bu-near, and moves the thread and rows itself ---- */
 @keyframes bu-page-in{from{opacity:0;transform:translateY(6px)}}
 @keyframes bu-run{to{opacity:var(--bu-breath)}}
+@keyframes bu-flow{from{transform:translate(-4%,-3%) rotate(-3deg)}to{transform:translate(4%,3%) rotate(3deg)}}
+@keyframes bu-flow-back{from{opacity:0;transform:translate(4%,-3%) scaleX(-1) rotate(-3deg)}to{opacity:.75;transform:translate(-4%,3%) scaleX(-1) rotate(3deg)}}
 @media (prefers-reduced-motion:no-preference){:root:not(.bu-calm){
+  /* a look with a gradient flows: the page drifts, and its mirror image comes and goes over it. Only these two layers move, so
+     nothing is painted again, and about 10 steps a second are enough. All colours stay between those of the gradient */
+  &:is([data-bu-skin=glass],[data-bu-skin=sunrise],[data-bu-skin=lilac],[data-bu-skin=dusk],[data-bu-skin=midnight]){
+    &::before,&::after{content:"";position:fixed;inset:-20%;z-index:-1;background:var(--bu-page);pointer-events:none;animation:bu-flow 40s steps(400) infinite alternate}
+    &::after{animation:bu-flow-back 28s steps(280) infinite alternate}
+  }
   .bu-page,.bu-menu,.bu-pop[open]{animation:bu-page-in .26s var(--bu-out) backwards}
   .bu-state[data-s=run]::before{animation:bu-run 1.1s ease-in-out infinite alternate}
   .bu-state::before{transition:background .3s}

@@ -98,11 +98,13 @@
 :root,[data-bu-glass=aurora]{--bu-glass:radial-gradient(65% 75% at 8% 4%,#6a35c0,transparent),radial-gradient(60% 70% at 92% 12%,#0c6680,transparent),radial-gradient(75% 65% at 68% 104%,#12705a,transparent),linear-gradient(160deg,#241f66,#103048);}
 [data-bu-glass=sunset]{--bu-glass:radial-gradient(65% 75% at 6% 6%,#6c2f9c,transparent),radial-gradient(65% 75% at 94% 10%,#a12d62,transparent),radial-gradient(80% 65% at 62% 106%,#944a1c,transparent),linear-gradient(160deg,#43195c,#5a1f36);}
 [data-bu-glass=tide]{--bu-glass:radial-gradient(65% 75% at 8% 6%,#1a5cb8,transparent),radial-gradient(60% 75% at 94% 14%,#4a44bc,transparent),radial-gradient(80% 65% at 60% 106%,#0b6a78,transparent),linear-gradient(160deg,#10336e,#0c3f58);}
-/* the dark ones: two near black, two grey with a neon edge */
+/* the dark ones, near black: Noir is smoke, and Ember glows from below. The last four are Ember in other colours */
 [data-bu-glass=noir]{--bu-glass:radial-gradient(60% 70% at 16% 12%,#383b44,transparent),radial-gradient(50% 65% at 86% 24%,#22252d,transparent),radial-gradient(70% 60% at 62% 98%,#2c2e35,transparent),linear-gradient(160deg,#0c0c0f,#050506);}
 [data-bu-glass=ember]{--bu-glass:radial-gradient(50% 60% at 14% 10%,#2c1f3a,transparent),radial-gradient(50% 60% at 88% 18%,#26151a,transparent),radial-gradient(65% 55% at 64% 98%,#7a2812,transparent),linear-gradient(160deg,#0e0b10,#080607);}
-[data-bu-glass=neon]{--bu-glass:radial-gradient(42% 56% at 14% 12%,#990f84 6%,transparent),radial-gradient(42% 58% at 88% 18%,#086878 6%,transparent),radial-gradient(52% 46% at 56% 98%,#4d2fb5,transparent),linear-gradient(160deg,#3b3e46,#282a30);}
-[data-bu-glass=volt]{--bu-glass:radial-gradient(42% 56% at 14% 14%,#0f6b2c 6%,transparent),radial-gradient(42% 58% at 88% 16%,#1449b4 6%,transparent),radial-gradient(50% 44% at 60% 98%,#4a6a08,transparent),linear-gradient(160deg,#3d4046,#2a2c31);}
+[data-bu-glass=amber]{--bu-glass:radial-gradient(50% 60% at 14% 10%,#2e1a1c,transparent),radial-gradient(50% 60% at 88% 18%,#231c10,transparent),radial-gradient(65% 55% at 64% 98%,#6b4a06,transparent),linear-gradient(160deg,#0f0c08,#080604);}
+[data-bu-glass=jade]{--bu-glass:radial-gradient(50% 60% at 14% 10%,#12262c,transparent),radial-gradient(50% 60% at 88% 18%,#14210f,transparent),radial-gradient(65% 55% at 64% 98%,#0a5a36,transparent),linear-gradient(160deg,#080e0c,#040706);}
+[data-bu-glass=cobalt]{--bu-glass:radial-gradient(50% 60% at 14% 10%,#231d42,transparent),radial-gradient(50% 60% at 88% 18%,#0f2028,transparent),radial-gradient(65% 55% at 64% 98%,#12408f,transparent),linear-gradient(160deg,#090b12,#050609);}
+[data-bu-glass=amethyst]{--bu-glass:radial-gradient(50% 60% at 14% 10%,#341a30,transparent),radial-gradient(50% 60% at 88% 18%,#161a36,transparent),radial-gradient(65% 55% at 64% 98%,#56259a,transparent),linear-gradient(160deg,#0d0a12,#070509);}
 
 /* ---- parts. Four shapes, four jobs: a button does something, plain words go somewhere, a box or switch chooses, a mark tells.
    Content is never boxed: a section is space and a rule, a list is rows. Only what floats has an edge on every side ---- */

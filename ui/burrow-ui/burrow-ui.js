@@ -2,7 +2,7 @@
 // Everything that moves shows what just changed. Text is never scaled or tilted, because that blurs it.
 (function (root) {
   const SKINS = { burrow: 'Burrow', daylight: 'Daylight', classic: 'Burrow Classic', dark: 'Dark', sunrise: 'Sunrise', lilac: 'Lilac', dusk: 'Dusk', midnight: 'Midnight', glass: 'Glass', paper: 'Paper', notebook: 'Notebook' };
-  const BACKS = { aurora: 'Aurora', sunset: 'Sunset', tide: 'Tide' }; // the gradients behind Glass
+  const BACKS = { aurora: 'Aurora', sunset: 'Sunset', tide: 'Tide', noir: 'Noir', ember: 'Ember', amber: 'Amber', jade: 'Jade', cobalt: 'Cobalt', amethyst: 'Amethyst' }; // the gradients behind Glass
   const NAV = '[data-bu-nav]', HERE = '[aria-selected=true],[aria-current]:not([aria-current=false])';
   const LOOK = ['data-bu-skin', 'data-bu-glass', 'data-bu-clear']; // on <html>: the colours change with these
   const PARTS = ':is(.bu-btn,.bu-btn2,.bu-btn3,.bu-tab):not(:disabled)';

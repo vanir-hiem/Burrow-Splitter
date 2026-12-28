@@ -4,7 +4,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 let S = null;
 
 const COLOURS = { "": "The look's own", "#54c7ec": "Blue", "#ffb347": "Amber", "#c78bff": "Violet", "#ff7a90": "Rose", "#ff4fd8": "Pink", "#7dff6a": "Lime" };
-$("skin").innerHTML = Object.entries(BurrowUI.SKINS).map(([id, name]) => `<label class="bu-check"><input type="radio" name="skin" value="${id}"><span>${name}</span></label>`).join("");
+$("skin").innerHTML = Object.entries(BurrowUI.SKINS).map(([id, name]) => `<option value="${id}">${name}</option>`).join("");
 $("glassBack").innerHTML = Object.entries(BurrowUI.BACKS).map(([id, name]) => `<button data-bu-glass="${id}" title="${name}" aria-label="${name}"></button>`).join("");
 $("colours").innerHTML = Object.entries(COLOURS).map(([c, name]) => `<button data-c="${c}" title="${name}" aria-label="${name}"${c && ` style="background:${c}"`}></button>`).join("");
 
@@ -31,7 +31,7 @@ window.ui = {
   render(state) {
     S = state;
     const { look, glassBack, glassClear, calm, magnetic, waveColor, listen, keys } = state.settings;
-    document.querySelector(`#skin [value="${BurrowUI.setSkin(look)}"]`).checked = true;
+    $("skin").value = BurrowUI.setSkin(look);
     $("glass").hidden = look !== "glass";
     $("glassClear").checked = glassClear;
     BurrowUI.setGlass(glassBack, glassClear);
@@ -176,7 +176,7 @@ document.addEventListener("click", (e) => {
   if (!b || b.disabled || !window.pywebview) return;
   if (b.id === "look") {
     $("lookpop").showModal();
-    document.querySelector("#skin :checked").focus(); // the pop-up starts on the first look, not on the one that is on
+    $("skin").focus();
   } else if (b.id === "update") {
     pywebview.api.install_update();
   } else if (b.id === "upcheck") {

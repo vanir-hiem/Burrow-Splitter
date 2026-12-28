@@ -1,5 +1,11 @@
 # Changelog
 
+## New in 0.9.0: Dark colours, slowly moving
+- **Six dark gradients for Glass:** Noir is black with smoky grey light. Ember glows red from below, and Amber, Jade, Cobalt and Amethyst are the same in gold, green, blue and violet.
+- **The colours drift slowly** in every look that has a gradient. "No movement" in Settings holds them still, and so does the computer's own setting for less movement.
+- **Sunrise is easy to read.** Words, buttons and marks are deep plum on a paler sky, in place of orange on orange.
+- **Looks are one drop-down list** again.
+
 ## New in 0.8.1: Your desktop stays yours
 - **Fixed:** updating from inside the app no longer puts a new icon on your desktop. Only a first install adds one, so an icon you moved or deleted stays that way.
 
